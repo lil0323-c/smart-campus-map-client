@@ -1,0 +1,22 @@
+{
+  "name": "@smart-campus-map/tokens",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "design token 薄封装包，产物由 packages/design 的 tokens/build.mjs 生成",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./theme": {
+      "types": "./dist/theme.d.ts",
+      "default": "./dist/theme.js"
+    },
+    "./tokens.css": "./dist/tokens.css"
+  },
+  "scripts": {
+    "preinstall": "npx only-allow pnpm",
+    "build": "node scripts/build.mjs"
+  }
+}

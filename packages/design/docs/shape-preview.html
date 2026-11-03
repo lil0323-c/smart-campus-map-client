@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>河中医记忆地图 — 圆角 / 阴影规范预览 V1.0.0</title>
+<style>
+:root{
+  --primary:#4A63B0; --primary-hover:#6E82C0; --primary-bg:rgba(74,99,176,.20); --accent:#F2A65A;
+  --info-bg:rgba(138,143,153,.20); --danger:#D9574E;
+  --text-primary:#000000; --text-regular:#2C2C2C; --text-secondary:#666666; --text-placeholder:#999999;
+  --border-base:#DCDFE6; --divider:#EBEEF5; --bg-layout:#F2F3F5; --bg-container:#FFFFFF;
+  --shadow-card:0 2px 12px rgba(0,0,0,.06);
+  --shadow-popover:0 2px 12px rgba(0,0,0,.10);
+  --shadow-dialog:0 8px 24px rgba(0,0,0,.12);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg-layout);color:var(--text-regular);font:14px/1.6 -apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;padding:32px 16px 64px}
+.wrap{max-width:960px;margin:0 auto}
+h1{font-size:24px;color:var(--text-primary);font-weight:600}
+.sub{color:var(--text-secondary);margin:4px 0 24px}
+.card{background:var(--bg-container);border-radius:12px;padding:24px;margin-bottom:24px;box-shadow:var(--shadow-card)}
+h2{font-size:16px;color:var(--text-primary);font-weight:500;margin-bottom:4px}
+.note{color:var(--text-secondary);font-size:13px;margin-bottom:16px}
+code{background:var(--bg-layout);padding:1px 6px;border-radius:4px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 12px;border-bottom:1px solid var(--divider);text-align:left;vertical-align:middle}
+th{color:var(--text-primary);font-weight:600;background:var(--bg-layout)}
+.spec-row{display:flex;align-items:center;gap:24px;padding:16px 0;border-bottom:1px solid var(--divider);flex-wrap:wrap}
+.spec-row:last-child{border-bottom:none}
+.meta{width:220px;flex-shrink:0}
+.meta b{color:var(--text-primary);font-size:14px;display:block}
+.meta code{margin-right:4px}
+.meta p{color:var(--text-secondary);font-size:12px;margin-top:4px}
+.examples{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;background:var(--primary);color:#fff;font-size:14px;padding:0 16px;border:none}
+.input-demo{background:#fff;border:1px solid var(--border-base);display:inline-flex;align-items:center;padding:0 12px;color:var(--text-placeholder);font-size:14px;width:180px}
+.tag{display:inline-flex;align-items:center;background:rgba(74,99,176,.20);color:var(--primary);font-size:12px;padding:0 8px;border-radius:999px}
+.avatar{border-radius:999px;background:var(--primary-bg);color:var(--primary);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.gray-strip{background:var(--bg-layout);border-radius:8px;padding:24px}
+.legend{color:var(--text-secondary);font-size:12px;margin-top:10px}
+.legend b{color:var(--text-regular);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>河中医校园记忆地图 · 圆角 / 阴影规范预览</h1>
+  <p class="sub">
+    DESIGN-SPEC V1.0.0<br>
+    核心规则①　圆角无直角：禁止纯 90° 直角方形元素<br>
+    核心规则②　阴影统一黑色 + 透明度，层级越高越重（6% / 10% / 12%）<br>
+    同步规则　本页 demo 以规范为唯一基准，规范修订后同步更新
+  </p>
+
+  <!-- 圆角 -->
+  <div class="card">
+    <h2>圆角档位（4 档）</h2>
+    <p class="note">左为档位示意，右为该档位的真实组件</p>
+
+    <div class="spec-row">
+      <div class="meta"><b>radius-base · 4px</b><p>控件基准：输入框、下拉、小色块等小元素</p></div>
+      <div class="examples">
+        <span style="width:56px;height:40px;background:var(--primary-bg);border:1px solid var(--primary);border-radius:4px"></span>
+        <span class="input-demo" style="height:32px;border-radius:4px">搜索地点、故事…</span>
+      </div>
+    </div>
+
+    <div class="spec-row">
+      <div class="meta"><b>radius-md · 8px</b><p>按钮（全部）、图标按钮与彩色图标容器</p></div>
+      <div class="examples">
+        <span style="width:56px;height:40px;background:var(--primary-bg);border:1px solid var(--primary);border-radius:8px"></span>
+        <span class="btn" style="height:32px;border-radius:8px">默认按钮</span>
+        <span class="btn" style="height:40px;border-radius:8px">✏ 发布记忆</span>
+        <span style="width:40px;height:40px;border-radius:8px;background:var(--primary);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:20px">📍</span>
+      </div>
+    </div>
+
+    <div class="spec-row">
+      <div class="meta"><b>radius-lg · 12px</b><p>业务卡片、内容容器、聊天气泡、底部弹层顶部</p></div>
+      <div class="examples">
+        <span style="width:56px;height:40px;background:var(--primary-bg);border:1px solid var(--primary);border-radius:12px"></span>
+        <span style="width:180px;background:#fff;border-radius:12px;box-shadow:var(--shadow-card);overflow:hidden;font-size:12px">
+          <span style="display:block;height:40px;background:var(--primary-bg)"></span>
+          <span style="display:block;padding:16px;color:var(--text-primary);font-size:16px;line-height:24px;font-weight:500">图书馆的黄昏</span>
+        </span>
+        <span style="background:var(--info-bg);border-radius:12px;padding:12px;font-size:14px;max-width:180px">AI 气泡 · 推荐樱花道，三月下旬最佳</span>
+        <span style="width:120px;height:40px;background:#fff;border:1px solid var(--divider);border-radius:12px 12px 0 0;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:var(--text-secondary)">底部弹层顶部</span>
+      </div>
+    </div>
+
+    <div class="spec-row">
+      <div class="meta"><b>radius-round · 999px</b><p>胶囊标签、头像、圆形图标按钮</p></div>
+      <div class="examples">
+        <span style="width:56px;height:32px;background:var(--primary-bg);border:1px solid var(--primary);border-radius:999px"></span>
+        <span class="tag" style="height:24px">学术</span>
+        <span class="avatar" style="width:24px;height:24px;font-size:12px">王</span>
+        <span class="avatar" style="width:32px;height:32px;font-size:14px">王</span>
+        <span class="avatar" style="width:80px;height:80px;font-size:24px">王</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 阴影 -->
+  <div class="card">
+    <h2>阴影档位（3 档）</h2>
+    <p class="note">统一黑色 + 透明度，不设彩色阴影；新增浮层从三档中选，不自造色值</p>
+    <div class="gray-strip" style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px">
+      <div style="background:#fff;border-radius:12px;padding:16px;box-shadow:var(--shadow-card)"><b style="color:var(--text-primary)">shadow-card</b><br><code>0 2px 12px rgba(0,0,0,.06)</code><p class="note" style="margin:4px 0 0">业务卡片静态浮起感</p></div>
+      <div style="background:#fff;border-radius:12px;padding:16px;box-shadow:var(--shadow-popover)"><b style="color:var(--text-primary)">shadow-popover</b><br><code>0 2px 12px rgba(0,0,0,.10)</code><p class="note" style="margin:4px 0 0">下拉、气泡、Tooltip</p></div>
+      <div style="background:#fff;border-radius:12px;padding:16px;box-shadow:var(--shadow-dialog)"><b style="color:var(--text-primary)">shadow-dialog</b><br><code>0 8px 24px rgba(0,0,0,.12)</code><p class="note" style="margin:4px 0 0">弹窗、抽屉、地图浮动面板</p></div>
+    </div>
+    <div class="examples" style="margin-top:24px">
+      <span style="background:#fff;border:1px solid var(--border-base);border-radius:12px;padding:16px;font-size:13px;width:200px">✅ 卡片表达一<br><span style="color:var(--text-secondary);font-size:12px">1px border-base 描边</span></span>
+      <span style="background:#fff;border-radius:12px;padding:16px;font-size:13px;width:200px;box-shadow:var(--shadow-card)">✅ 卡片表达二<br><span style="color:var(--text-secondary);font-size:12px">shadow-card 浮起</span></span>
+      <span style="background:#fff;border:1px solid var(--border-base);border-radius:12px;padding:16px;font-size:13px;width:200px;box-shadow:var(--shadow-card)">✅ 卡片表达三<br><span style="color:var(--text-secondary);font-size:12px">1px 描边 + shadow-card 共存</span></span>
+      <span style="background:#fff;border:2px solid var(--border-base);border-radius:12px;padding:16px;font-size:13px;width:200px;box-shadow:var(--shadow-dialog)"><span style="color:var(--danger)">❌ 禁止</span><br><span style="color:var(--text-secondary);font-size:12px">粗描边与重阴影叠加</span></span>
+    </div>
+    <p class="legend">卡片的 1px 描边与 shadow-card <b>可单独或叠加使用</b>；粗描边（&gt;1px）与重阴影（popover / dialog 档）禁止用于卡片</p>
+  </div>
+</div>
+</body>
+</html>

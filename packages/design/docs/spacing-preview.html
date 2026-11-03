@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>河中医记忆地图 — 间距规范预览 V1.0.0</title>
+<style>
+:root{
+  --primary:#4A63B0; --primary-bg:rgba(74,99,176,.20);
+  --text-primary:#000000; --text-regular:#2C2C2C; --text-secondary:#666666; --text-placeholder:#999999;
+  --border-base:#DCDFE6; --divider:#EBEEF5; --bg-layout:#F2F3F5; --bg-container:#FFFFFF;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg-layout);color:var(--text-regular);font:14px/1.6 -apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;padding:32px 16px 64px}
+.wrap{max-width:960px;margin:0 auto}
+h1{font-size:24px;color:var(--text-primary);font-weight:600}
+.sub{color:var(--text-secondary);margin:4px 0 24px}
+.card{background:var(--bg-container);border-radius:12px;padding:24px;margin-bottom:24px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+h2{font-size:16px;color:var(--text-primary);font-weight:500;margin-bottom:4px}
+.note{color:var(--text-secondary);font-size:13px;margin-bottom:16px}
+code{background:var(--bg-layout);padding:1px 6px;border-radius:4px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 12px;border-bottom:1px solid var(--divider);text-align:left;vertical-align:middle}
+th{color:var(--text-primary);font-weight:600;background:var(--bg-layout)}
+.bar{height:14px;border-radius:4px;background:var(--primary)}
+.demo{background:var(--bg-layout);border-radius:8px;padding:24px}
+.legend{color:var(--text-secondary);font-size:12px;margin-top:10px}
+.legend b{color:var(--text-regular);font-weight:600}
+.dim{display:flex;align-items:center;gap:8px;color:var(--text-placeholder);font-size:12px;white-space:nowrap}
+.dim i{flex:1;border-top:1px dashed var(--border-base)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>河中医校园记忆地图 · 间距规范预览</h1>
+  <p class="sub">
+    DESIGN-SPEC V1.0.0<br>
+    核心规则①　margin / padding / gap 只允许取 7 个档位，禁止 5px、7px、15px 等任意数值<br>
+    核心规则②　Web 与 App 共用同一组 token，App 使用规则更紧凑（见文末差异表）<br>
+    核心规则③　组件库通用控件（按钮、输入框、表格、弹窗等）的内部间距沿用库默认，不逐一覆盖；档位只约束布局代码与自定义组件<br>
+    同步规则　本页 demo 以规范为唯一基准，规范修订后同步更新
+  </p>
+
+  <!-- 间距档位 -->
+  <div class="card">
+    <h2>间距档位（7 档）</h2>
+    <p class="note">色条为 1:1 实际宽度</p>
+    <table>
+      <tr><th style="width:110px">Token</th><th style="width:60px">值</th><th style="width:200px">视觉</th><th>典型用途</th></tr>
+      <tr><td><code>space-xs</code></td><td>4px</td><td><div class="bar" style="width:4px"></div></td><td>图标与文案之间、徽标内边距、同组元素的紧凑间隔</td></tr>
+      <tr><td><code>space-sm</code></td><td>8px</td><td><div class="bar" style="width:8px"></div></td><td>标签之间、卡片内相邻小元素</td></tr>
+      <tr><td><code>space-md</code></td><td>12px</td><td><div class="bar" style="width:12px"></div></td><td>列表项内部、标题与副标题</td></tr>
+      <tr><td><code>space-lg</code></td><td>16px</td><td><div class="bar" style="width:16px"></div></td><td>卡片内边距、筛选条各控件之间、页头与内容区</td></tr>
+      <tr><td><code>space-xl</code></td><td>24px</td><td><div class="bar" style="width:24px"></div></td><td>卡片与卡片之间、区块内分组间距、弹窗内容区内边距</td></tr>
+      <tr><td><code>space-2xl</code></td><td>32px</td><td><div class="bar" style="width:32px"></div></td><td>页面大区块之间</td></tr>
+      <tr><td><code>space-3xl</code></td><td>48px</td><td><div class="bar" style="width:48px"></div></td><td>首页各楼层区块之间</td></tr>
+    </table>
+  </div>
+
+  <!-- 组件解剖 -->
+  <div class="card">
+    <h2>组件级间距 · 解剖</h2>
+    <p class="note">token 在真实组件上的落位</p>
+
+    <div class="demo" style="margin-bottom:4px">
+      <span style="display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 16px;background:var(--primary);color:#fff;border-radius:8px;font-size:14px">✏ 发布记忆</span>
+      <span style="display:inline-flex;align-items:center;height:32px;padding:0 16px;background:#fff;border:1px solid var(--border-base);border-radius:8px;font-size:14px;color:var(--text-regular);margin-left:12px">取消</span>
+    </div>
+    <p class="legend"><b>按钮</b>：内部 padding 沿用组件库默认　·　多按钮并排 space-md(12)</p>
+
+    <div class="demo" style="margin-top:24px;margin-bottom:4px;display:flex;gap:24px">
+      <div style="width:240px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.06)">
+        <div style="height:88px;background:var(--primary-bg)"></div>
+        <div style="padding:16px">
+          <div style="font-size:16px;line-height:24px;font-weight:500;color:var(--text-primary)">图书馆的黄昏</div>
+          <div style="font-size:14px;line-height:22px;color:var(--text-regular);margin-top:12px">那天傍晚我们在湖边坐了很久…</div>
+          <div style="margin-top:12px;display:flex;gap:8px">
+            <span style="background:rgba(74,99,176,.20);color:var(--primary);font-size:12px;padding:4px 8px;border-radius:999px">学术</span>
+            <span style="background:rgba(63,166,146,.20);color:#3FA692;font-size:12px;padding:4px 8px;border-radius:999px">景观</span>
+          </div>
+        </div>
+      </div>
+      <div style="width:240px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.06)">
+        <div style="height:88px;background:rgba(63,166,146,.20)"></div>
+        <div style="padding:16px">
+          <div style="font-size:16px;line-height:24px;font-weight:500;color:var(--text-primary)">樱花道散步路线</div>
+          <div style="font-size:14px;line-height:22px;color:var(--text-regular);margin-top:12px">三月下旬的樱花道最适合拍照…</div>
+          <div style="margin-top:12px;display:flex;gap:8px">
+            <span style="background:rgba(63,166,146,.20);color:#3FA692;font-size:12px;padding:4px 8px;border-radius:999px">景观</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="legend"><b>卡片</b>：内边距 space-lg(16)（封面→标题由卡片内边距决定）　·　标题→摘要、摘要→标签 space-md(12)　·　标签之间 space-sm(8)　·　标签内边距 space-xs(4)/space-sm(8)　·　卡片网格间距 space-xl(24)</p>
+
+    <div class="demo" style="margin-top:24px;margin-bottom:4px;max-width:420px">
+      <div style="font-size:13px;color:var(--text-regular)">地点名称</div>
+      <div style="height:32px;margin-top:4px;background:#fff;border:1px solid var(--border-base);border-radius:4px"></div>
+      <div style="font-size:13px;color:var(--text-regular);margin-top:16px">所属分类</div>
+      <div style="height:32px;margin-top:4px;background:#fff;border:1px solid var(--border-base);border-radius:4px"></div>
+      <span style="display:inline-flex;align-items:center;height:32px;padding:0 16px;background:var(--primary);color:#fff;border-radius:8px;font-size:14px;margin-top:24px">提交</span>
+    </div>
+    <p class="legend"><b>表单</b>：表单项内部间距沿用组件库默认（图仅为结构示意）　·　表单→提交按钮 space-xl(24)</p>
+  </div>
+
+  <!-- 页面结构 -->
+  <div class="card">
+    <h2>页面结构</h2>
+    <p class="note">宽屏居中容器最大 1200px（含左右各 space-xl 24 安全边距，内容区 1152）；大区块之间 space-2xl ~ space-3xl</p>
+    <div class="demo" style="padding:0">
+      <div style="background:#fff;border-bottom:1px solid var(--divider);height:40px;display:flex;align-items:center;padding:0 24px;font-size:12px;color:var(--text-secondary);border-radius:8px 8px 0 0">导航栏（高 64px，此处缩小示意）</div>
+      <div class="dim" style="height:24px;padding:0 24px"><i></i>space-xl 24<i></i></div>
+      <div style="padding:0 24px">
+        <div style="background:#fff;border:1px solid var(--divider);border-radius:8px;padding:16px;font-size:12px;color:var(--text-secondary)">内容区块（白卡片）</div>
+        <div class="dim" style="height:32px"><i></i>space-2xl 32<i></i></div>
+        <div style="background:#fff;border:1px solid var(--divider);border-radius:8px;padding:16px;font-size:12px;color:var(--text-secondary)">内容区块（白卡片）</div>
+        <div class="dim" style="height:48px"><i></i>space-3xl 48（首页楼层）<i></i></div>
+        <div style="background:#fff;border:1px solid var(--divider);border-radius:8px;padding:16px;font-size:12px;color:var(--text-secondary)">内容区块（白卡片）</div>
+      </div>
+      <div class="dim" style="height:24px;padding:0 24px"><i></i>内容区左右安全边距 space-xl 24（图中留白处）<i></i></div>
+    </div>
+    <p class="legend" style="margin:16px 0 8px"><b>后台骨架</b>：侧边栏 220px 固定 + 顶部栏 + 主内容区流式（无最大宽）</p>
+    <div style="border:1px solid var(--divider);border-radius:8px;overflow:hidden">
+      <div style="display:flex;background:var(--bg-layout)">
+        <div style="width:110px;background:#fff;border-right:1px solid var(--divider);padding:12px 8px;font-size:12px;color:var(--text-secondary)">后台侧边栏<br>宽 220px</div>
+        <div style="flex:1">
+          <div style="height:28px;background:#fff;border-bottom:1px solid var(--divider);display:flex;align-items:center;padding:0 12px;font-size:12px;color:var(--text-secondary)">后台顶部栏</div>
+          <div style="padding:12px">
+            <div style="border:1px dashed var(--border-base);border-radius:8px;padding:12px;font-size:12px;color:var(--text-secondary);text-align:center;background:#fff">后台主内容区 · 流式自适应，无最大宽<br>宽 = 视口 − 220 侧栏 − 左右各 space-xl 24（1280 屏 ≈ 1012 / 1920 屏 ≈ 1652）</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Web vs App -->
+  <div class="card">
+    <h2>Web vs App 使用差异</h2>
+    <p class="note">token 完全相同，App 取更紧凑的档位</p>
+    <table>
+      <tr><th>场景</th><th>Web</th><th>App / H5</th></tr>
+      <tr><td>页面左右边距</td><td>24 · <code>space-xl</code></td><td>16 · <code>space-lg</code></td></tr>
+      <tr><td>卡片间距</td><td>24 · <code>space-xl</code></td><td>12 · <code>space-md</code>（更紧凑）</td></tr>
+      <tr><td>列表行</td><td>项间 <code>space-md</code>，或 divider + <code>space-lg</code> 内距</td><td>行内上下 <code>space-md</code> + 0.5px 发丝线，不留间隙</td></tr>
+      <tr><td>区块之间</td><td>32~48 · <code>space-2xl~3xl</code></td><td>24 · <code>space-xl</code></td></tr>
+      <tr><td>首页楼层</td><td>48 · <code>space-3xl</code></td><td>32 · <code>space-2xl</code></td></tr>
+    </table>
+  </div>
+</div>
+</body>
+</html>

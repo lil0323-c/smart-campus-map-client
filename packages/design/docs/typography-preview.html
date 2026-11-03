@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>河中医记忆地图 — 字体排版规范预览 V1.0.0</title>
+<style>
+:root{
+  --primary:#4A63B0;
+  --text-primary:#000000; --text-regular:#2C2C2C; --text-secondary:#666666; --text-placeholder:#999999;
+  --border-base:#DCDFE6; --divider:#EBEEF5; --bg-layout:#F2F3F5; --bg-container:#FFFFFF;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg-layout);color:var(--text-regular);font:14px/1.6 -apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;padding:32px 16px 64px}
+.wrap{max-width:960px;margin:0 auto}
+h1{font-size:24px;color:var(--text-primary);font-weight:600}
+.sub{color:var(--text-secondary);margin:4px 0 24px}
+.card{background:var(--bg-container);border-radius:12px;padding:24px;margin-bottom:24px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+h2{font-size:16px;color:var(--text-primary);font-weight:500;margin-bottom:4px}
+.note{color:var(--text-secondary);font-size:13px;margin-bottom:16px}
+code{background:var(--bg-layout);padding:1px 6px;border-radius:4px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 12px;border-bottom:1px solid var(--divider);text-align:left;vertical-align:middle}
+th{color:var(--text-primary);font-weight:600;background:var(--bg-layout)}
+
+/* 字号档位标本 */
+.spec-row{display:grid;grid-template-columns:170px 1fr 220px;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--divider)}
+.spec-row:last-child{border-bottom:none}
+.meta span{display:block;color:var(--text-secondary);font-size:12px;margin-top:4px}
+.sample{color:var(--text-primary);white-space:nowrap;overflow:hidden}
+.use{color:var(--text-secondary);font-size:12px;line-height:1.5}
+
+/* 字重搭配 */
+.combo{padding:12px 0;border-bottom:1px solid var(--divider)}
+.combo:last-child{border-bottom:none}
+.combo .cap{font-size:12px;color:var(--text-secondary);margin-bottom:4px}
+
+/* 截断 demo */
+.trunk{display:flex;flex-wrap:wrap;gap:24px}
+.trunk-box{width:250px;background:#fff;border:1px solid var(--border-base);border-radius:12px;padding:16px}
+.trunk-cap{font-size:12px;color:var(--text-secondary);margin-top:8px}
+.ellipsis{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clamp2,.clamp3{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+.clamp2{-webkit-line-clamp:2}
+.clamp3{-webkit-line-clamp:3}
+
+/* 等宽数字对比 */
+.numcmp{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.num-panel{background:var(--bg-layout);border-radius:8px;padding:16px}
+.num-panel .cap{font-size:12px;color:var(--text-secondary);margin-bottom:8px}
+.num-row{display:flex;justify-content:space-between;font-size:14px;line-height:22px;padding:4px 0}
+.num-row b{font-weight:600;color:var(--text-primary)}
+.tnum{font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>河中医校园记忆地图 · 字体排版规范预览</h1>
+  <p class="sub">
+    DESIGN-SPEC V1.0.0（含 App 附录字体档位）<br>
+    核心规则①　字号 / 字重 / 行高只允许取档位值，全局基准 14px<br>
+    核心规则②　计数与统计数字统一 tabular-nums 等宽数字，避免跳动<br>
+    核心规则③　App 字号档位为 10~24px（8 档），全局基准同为 14px<br>
+    同步规则　本页 demo 以规范为唯一基准，规范修订后同步更新
+  </p>
+
+  <!-- 字族 -->
+  <div class="card">
+    <h2>字族</h2>
+    <p class="note">全端统一字族，数字与英文同字族</p>
+    <table>
+      <tr><th style="width:140px">场景</th><th>字族</th></tr>
+      <tr><td>全局中文</td><td><b>系统字体栈，不引入字体资源</b>：<code>-apple-system, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif</code>（Apple 用苹方 / Android 用 Noto / Windows 用雅黑）</td></tr>
+      <tr><td>数字与英文</td><td>同字族（同走系统字体栈，不单独引入西文/数字字体）；数字使用等宽变体 <code>font-variant-numeric: tabular-nums</code>（统计数字/计数对齐用）</td></tr>
+    </table>
+    <p style="margin-top:16px;font-size:18px;line-height:26px;font-weight:600;color:var(--text-primary)">字族渲染样本：河中医·记忆地图 ／ The Library at Dusk ／ 0123456789</p>
+  </div>
+
+  <!-- Web 字号档位 -->
+  <div class="card">
+    <h2>Web 字号档位（8 档，1:1 渲染）</h2>
+    <p class="note">基准 14px；行高随档位递减（小字 1.5+，大字标题更紧凑）</p>
+    <div class="spec-row"><div class="meta"><code>text-xs</code><span>12 / 18 · 400</span></div><div class="sample" style="font-size:12px;line-height:18px">河中医·记忆地图 Abc 0123456789</div><div class="use">胶囊标签/徽标文字（"学术""已发布"）、图片角标、页脚版权与备案信息</div></div>
+    <div class="spec-row"><div class="meta"><code>text-sm</code><span>13 / 20 · 400</span></div><div class="sample" style="font-size:13px;line-height:20px">河中医·记忆地图 Abc 0123456789</div><div class="use">辅助信息行：相对时间、来源、卡片统计数（👍💬⭐👁）、表单帮助文字</div></div>
+    <div class="spec-row"><div class="meta"><code>text-base</code><span>14 / 22 · 400 · 基准</span></div><div class="sample" style="font-size:14px;line-height:22px">河中医·记忆地图 Abc 0123456789</div><div class="use">全局基准：记忆/评论/公告正文、按钮与输入框、表格内容</div></div>
+    <div class="spec-row"><div class="meta"><code>text-md</code><span>16 / 24 · 500</span></div><div class="sample" style="font-size:16px;line-height:24px;font-weight:500">河中医·记忆地图 Abc 0123456789</div><div class="use">记忆卡片标题、列表主标题、顶部导航菜单项（首页/地图/记忆广场/AI 助手）、Tab 项（选中主色加粗）</div></div>
+    <div class="spec-row"><div class="meta"><code>text-lg</code><span>18 / 26 · 600</span></div><div class="sample" style="font-size:18px;line-height:26px;font-weight:600">河中医·记忆地图 Abc 0123456789</div><div class="use">弹窗与抽屉标题（"发布记忆"）、二级标题、Hero 副标题</div></div>
+    <div class="spec-row"><div class="meta"><code>text-xl</code><span>20 / 28 · 600</span></div><div class="sample" style="font-size:20px;line-height:28px;font-weight:600">河中医·记忆地图 Abc 0123456789</div><div class="use">页面一级标题："记忆广场""个人中心"等页头标题</div></div>
+    <div class="spec-row"><div class="meta"><code>text-2xl</code><span>24 / 32 · 600</span></div><div class="sample" style="font-size:24px;line-height:32px;font-weight:600">河中医·记忆地图 Abc 0123456789</div><div class="use">首页楼层区块标题（"精选记忆"）；详情页主角标题：记忆标题、地点名</div></div>
+    <div class="spec-row"><div class="meta"><code>text-3xl</code><span>32 / 40 · 700</span></div><div class="sample" style="font-size:32px;line-height:40px;font-weight:700">河中医·记忆地图 Abc 0123456789</div><div class="use">首页 Hero 大标题、后台数据看板统计大数字</div></div>
+  </div>
+
+  <!-- App 字号档位 -->
+  <div class="card">
+    <h2>App 字号档位（8 档，1:1 渲染）</h2>
+    <p class="note">字号 10~24px 共 8 档；全局基准同为 14px</p>
+    <div class="spec-row"><div class="meta"><code>app-caption</code><span>10 / 12 · 400</span></div><div class="sample" style="font-size:10px;line-height:12px">河中医·记忆地图 Abc 0123456789</div><div class="use">底部 Tab 栏图标下文字（首页/地图/AI 助手/我的）、微状态文字</div></div>
+    <div class="spec-row"><div class="meta"><code>app-label-md</code><span>12 / 18 · 500</span></div><div class="sample" style="font-size:12px;line-height:18px;font-weight:500">河中医·记忆地图 Abc 0123456789</div><div class="use">胶囊标签/徽标文字（"学术""审核中"）、元信息 chips</div></div>
+    <div class="spec-row"><div class="meta"><code>app-body-sm</code><span>13 / 20 · 400</span></div><div class="sample" style="font-size:13px;line-height:20px">河中医·记忆地图 Abc 0123456789</div><div class="use">辅助信息行：相对时间、来源、卡片统计数（👍💬⭐👁）</div></div>
+    <div class="spec-row"><div class="meta"><code>app-body-md</code><span>14 / 22 · 400 · 基准</span></div><div class="sample" style="font-size:14px;line-height:22px">河中医·记忆地图 Abc 0123456789</div><div class="use">全局基准：记忆/评论/公告正文、按钮与输入框</div></div>
+    <div class="spec-row"><div class="meta"><code>app-body-lg</code><span>16 / 24 · 500</span></div><div class="sample" style="font-size:16px;line-height:24px;font-weight:500">河中医·记忆地图 Abc 0123456789</div><div class="use">记忆卡片标题、列表主标题、顶部导航条标题（二级页居中，如"草稿箱"）、Hero 副标题</div></div>
+    <div class="spec-row"><div class="meta"><code>app-headline-sm</code><span>18 / 26 · 600</span></div><div class="sample" style="font-size:18px;line-height:26px;font-weight:600">河中医·记忆地图 Abc 0123456789</div><div class="use">底部弹层标题（登录引导弹层）、对话框标题、区块引导语</div></div>
+    <div class="spec-row"><div class="meta"><code>app-headline-md</code><span>20 / 28 · 600</span></div><div class="sample" style="font-size:20px;line-height:28px;font-weight:600">河中医·记忆地图 Abc 0123456789</div><div class="use">一级页顶部大标题（首页/我的等一级页的名字）</div></div>
+    <div class="spec-row"><div class="meta"><code>app-headline-lg</code><span>24 / 32 · 600</span></div><div class="sample" style="font-size:24px;line-height:32px;font-weight:600">河中医·记忆地图 Abc 0123456789</div><div class="use">详情页主角标题（记忆标题、地点名）、首页 Hero 主标题</div></div>
+  </div>
+
+  <!-- 字重与颜色搭配 -->
+  <div class="card">
+    <h2>字重与颜色搭配</h2>
+    <p class="note">字号、字重、文字色三者按层级固定组合，不自由搭配</p>
+    <div class="combo"><div class="cap">页面大标题　text-xl/2xl · 600 · text-primary</div><div style="font-size:20px;line-height:28px;font-weight:600;color:var(--text-primary)">记忆广场</div></div>
+    <div class="combo"><div class="cap">Hero 副标题　text-lg · 600 · text-inverse（深色图特例；App 为 app-body-lg 16/500）</div><div style="background:var(--primary);border-radius:8px;padding:16px"><span style="font-size:18px;line-height:26px;font-weight:600;color:#fff">探索河中医地点 · 分享你的故事 · 问问 AI 助手</span></div></div>
+    <div class="combo"><div class="cap">卡片/列表标题　text-md · 500 · text-primary</div><div style="font-size:16px;line-height:24px;font-weight:500;color:var(--text-primary)">图书馆的黄昏</div></div>
+    <div class="combo"><div class="cap">正文　text-base · 400 · text-regular</div><div style="font-size:14px;line-height:22px;color:var(--text-regular)">那天傍晚我们在图书馆后面的湖边坐了很久，谁都没有说话。</div></div>
+    <div class="combo"><div class="cap">辅助信息　text-sm · 400 · text-secondary</div><div style="font-size:13px;line-height:20px;color:var(--text-secondary)">3 小时前 · 来自 王同学 · 👍 128</div></div>
+    <div class="combo"><div class="cap">占位　text-base · 400 · text-placeholder</div><div style="font-size:14px;line-height:22px;color:var(--text-placeholder)">搜索地点、故事或同学…</div></div>
+    <div class="combo"><div class="cap">强调数字　text-lg 以上 · 600/700</div><div class="tnum" style="font-size:32px;line-height:40px;font-weight:700;color:var(--text-primary)">1,280</div></div>
+  </div>
+
+  <!-- 排版规则 -->
+  <div class="card">
+    <h2>排版规则</h2>
+    <p class="note">行数截断 / 段落间距 / 等宽数字 / 对齐</p>
+
+    <div class="trunk">
+      <div>
+        <div class="trunk-box"><div class="ellipsis" style="font-size:16px;line-height:24px;font-weight:500;color:var(--text-primary)">图书馆的黄昏，是记忆开始的地方</div></div>
+        <div class="trunk-cap">卡片标题：最多 1 行，超出省略</div>
+      </div>
+      <div>
+        <div class="trunk-box"><div class="clamp2" style="font-size:14px;line-height:22px;color:var(--text-regular)">那天傍晚我们在图书馆后面的湖边坐了很久，夕阳把整个水面染成杏橙色，谁都没有说话，只是看着对岸的教学楼一点点亮起灯。</div></div>
+        <div class="trunk-cap">卡片摘要：最多 2 行，超出省略</div>
+      </div>
+      <div>
+        <div class="trunk-box"><div class="clamp3" style="font-size:14px;line-height:22px;color:var(--text-regular)">图书馆建于上世纪八十年代，是校园里最高的建筑。顶层自习室面朝东侧的湖，傍晚光线最好。每年三月，馆前的樱花道落满花瓣，是拍毕业照的必经之地。</div><span style="color:var(--primary);font-size:13px;line-height:20px">展开全文</span></div>
+        <div class="trunk-cap">地点描述：最多 3 行折叠，"展开全文"</div>
+      </div>
+    </div>
+
+    <div style="margin-top:24px;display:grid;grid-template-columns:1fr 1fr;gap:24px">
+      <div class="num-panel">
+        <div class="cap">正文段落间距 space-md(12)——两段之间</div>
+        <p style="font-size:14px;line-height:22px;color:var(--text-regular)">第一段：正文行高 22px，约为字号的 1.57 倍，满足多行文本不低于 1.5 倍的规则。</p>
+        <p style="font-size:14px;line-height:22px;color:var(--text-regular);margin-top:12px">第二段：段落之间固定空 12px，不用空行。</p>
+      </div>
+      <div class="num-panel">
+        <div class="cap">对齐规则</div>
+        <p style="font-size:14px;line-height:22px;color:var(--text-regular)">表单 label 全站统一顶对齐；表格数字列右对齐；其余默认左对齐。省略一律用 … 省略号，不截断半字。</p>
+      </div>
+    </div>
+
+    <div class="numcmp" style="margin-top:24px">
+      <div class="num-panel">
+        <div class="cap">普通数字（位数一多就跳动、不对齐）</div>
+        <div class="num-row"><span>点赞</span><b>8</b></div>
+        <div class="num-row"><span>评论</span><b>128</b></div>
+        <div class="num-row"><span>浏览</span><b>986</b></div>
+      </div>
+      <div class="num-panel tnum">
+        <div class="cap">tabular-nums 等宽数字（规范用法）</div>
+        <div class="num-row"><span>点赞</span><b>8</b></div>
+        <div class="num-row"><span>评论</span><b>128</b></div>
+        <div class="num-row"><span>浏览</span><b>986</b></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Web vs App -->
+  <div class="card">
+    <h2>Web vs App 差异</h2>
+    <p class="note">字族、字重、行数截断规则完全一致，仅档位不同</p>
+    <table>
+      <tr><th>维度</th><th>Web</th><th>App</th></tr>
+      <tr><td>档位</td><td>8 档（12~32px）</td><td>8 档（10~24px）</td></tr>
+      <tr><td>全局基准</td><td><code>text-base</code> 14/22</td><td><code>app-body-md</code> 14/22（一致）</td></tr>
+      <tr><td>Hero 大标题</td><td><code>text-3xl</code> 32/40 · 700</td><td><code>app-headline-lg</code> 24/32 · 600</td></tr>
+      <tr><td>Hero 副标题</td><td><code>text-lg</code> 18/26 · 600 · text-inverse</td><td><code>app-body-lg</code> 16/24 · 500 · text-inverse</td></tr>
+      <tr><td>导航文字</td><td>顶部导航菜单项 <code>text-md</code> 16/24 · 500</td><td>顶部导航条标题 <code>app-body-lg</code> 16/24 · 500（尺寸一致）</td></tr>
+      <tr><td>底部 Tab 文案</td><td>—（Web 无底部 Tab）</td><td><code>app-caption</code> 10/12</td></tr>
+    </table>
+  </div>
+</div>
+</body>
+</html>

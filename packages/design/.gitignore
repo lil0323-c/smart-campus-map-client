@@ -1,0 +1,7 @@
+node_modules/
+.DS_Store
+npm-debug.log*
+pnpm-debug.log*
+
+# 注意：dist/ 不忽略 —— tokens/dist/flutter/app_tokens.dart 等产物需要提交，
+# 供 Flutter 端不装 Node 也能直接取用。

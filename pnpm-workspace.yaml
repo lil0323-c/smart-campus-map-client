@@ -1,0 +1,8 @@
+packages:
+  - sites/*
+  - packages/*
+  - packages/web-shared/*
+
+# CI 非交互环境下，依赖的 postinstall 默认被拦截会导致 install 失败，按需放行
+allowBuilds:
+  esbuild: true

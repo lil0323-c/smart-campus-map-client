@@ -1,0 +1,39 @@
+# macOS
+.DS_Store
+
+# 构建产物与依赖
+dist*
+node_modules*
+*.tsbuildinfo
+
+# 包管理器调试日志
+npm-debug.log*
+pnpm-debug.log*
+yarn-error.log*
+
+# 非 pnpm 的 lockfile（本仓只用 pnpm，见 AGENTS.md）
+package-lock.json
+yarn.lock
+
+# 本地私密环境变量
+.env
+.env.local
+.env.*.local
+
+# Editors
+.vscode/
+.idea/
+*.iml
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo
+*~
+
+# AI agents
+.claude/settings.local.json
+CLAUDE.local.md
+AGENTS.local.md
+
+# web-shared/tokens/dist 是受 git 跟踪的生成产物（与 packages/design 源联动提交），不受上方 dist* 规则影响
+!packages/web-shared/tokens/dist/

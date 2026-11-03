@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>河中医记忆地图 — 色彩规范预览 V1.0.0</title>
+<style>
+:root{
+  /* 第一层 · 基础色板 */
+  --indigo:#4A63B0; --apricot:#F2A65A; --jade:#4C9A70; --amber:#E0932F;
+  --red:#D9574E; --gray:#8A8F99; --teal:#3FA692; --coral:#E66B4D;
+  /* 第二层 · 语义 token（正常 / Hover / 浅底 bg） */
+  --primary:#4A63B0; --primary-hover:#6E82C0; --primary-bg:rgba(74,99,176,.20);
+  --accent:#F2A65A;  --accent-hover:#F5B87B;  --accent-bg:rgba(242,166,90,.20);
+  --success:#4C9A70; --success-hover:#70AE8D; --success-bg:rgba(76,154,112,.20);
+  --warning:#E0932F; --warning-hover:#E6A959; --warning-bg:rgba(224,147,47,.20);
+  --danger:#D9574E;  --danger-hover:#E17971;  --danger-bg:rgba(217,87,78,.20);
+  --info:#8A8F99;    --info-hover:#A1A5AD;    --info-bg:rgba(138,143,153,.20);
+  --landscape:#3FA692; --landscape-hover:#65B8A8; --landscape-bg:rgba(63,166,146,.20);
+  --academic:#4A63B0; --academic-hover:#6E82C0; --academic-bg:rgba(74,99,176,.20);
+  --life:#F2A65A;    --life-hover:#F5B87B;    --life-bg:rgba(242,166,90,.20);
+  --sport:#E66B4D;   --sport-hover:#EB8971;   --sport-bg:rgba(230,107,77,.20);
+  /* 中性 */
+  --text-primary:#000000; --text-regular:#2C2C2C; --text-secondary:#666666; --text-placeholder:#999999;
+  --border-base:#DCDFE6; --divider:#EBEEF5;
+  --bg-layout:#F2F3F5; --bg-container:#FFFFFF; --bg-mask:rgba(0,0,0,.5);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg-layout);color:var(--text-regular);font:14px/1.6 -apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;padding:32px 16px 64px}
+.wrap{max-width:960px;margin:0 auto}
+h1{font-size:24px;color:var(--text-primary);font-weight:600}
+.sub{color:var(--text-secondary);margin:4px 0 24px}
+.card{background:var(--bg-container);border-radius:12px;padding:24px;margin-bottom:24px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+h2{font-size:16px;color:var(--text-primary);font-weight:500;margin-bottom:4px}
+.note{color:var(--text-secondary);font-size:13px;margin-bottom:16px}
+code{background:var(--bg-layout);padding:1px 6px;border-radius:4px;font-size:12px}
+
+/* 基础色板 */
+.palette{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.swatch{border-radius:8px;overflow:hidden;border:1px solid var(--divider);cursor:pointer}
+.swatch .c{height:72px}
+.swatch .t{padding:8px 12px;font-size:12px}
+.swatch .t b{color:var(--text-primary);display:block;font-size:13px}
+.swatch .t span{color:var(--text-secondary)}
+
+/* 三态行 */
+.tri{display:grid;grid-template-columns:150px 1fr 1fr 1fr;gap:8px;align-items:stretch;margin-bottom:8px}
+.tri-name{font-size:13px;color:var(--text-primary);font-weight:600;align-self:center}
+.tri-name code{font-weight:400;color:var(--text-secondary)}
+.tri-cell{border-radius:8px;padding:12px;font-size:12px;line-height:1.5}
+.tri-cell.w{color:#fff}
+.tri-cell.l{color:var(--text-regular)}
+.tri-cell small{opacity:.75}
+
+/* 组件 */
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px}
+.row:last-child{margin-bottom:0}
+.btn{height:32px;padding:0 16px;border-radius:8px;font-size:14px;border:none;cursor:pointer;transition:all .15s cubic-bezier(.4,0,.2,1)}
+.btn-p{background:var(--primary);color:#fff}.btn-p:hover{background:var(--primary-hover)}
+.btn-d{background:var(--danger);color:#fff}.btn-d:hover{background:var(--danger-hover)}
+.btn-o{background:#fff;border:1px solid var(--border-base);color:var(--text-regular)}
+.btn-o:hover{color:var(--primary);border-color:var(--primary)}
+.btn-t{background:transparent;color:var(--primary)}.btn-t:hover{color:var(--primary-hover)}
+.btn-dis{background:var(--primary);color:#fff;opacity:.5;cursor:not-allowed}
+.badge{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:999px;font-size:12px;transition:background .15s}
+.gray-strip{background:var(--bg-layout);border-radius:8px;padding:12px}
+.lbl{font-size:12px;color:var(--text-secondary);width:100%}
+
+/* 地图标记 */
+.marker{width:28px;height:28px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:inline-flex;align-items:center;justify-content:center;box-shadow:0 2px 12px rgba(0,0,0,.10);margin:4px 6px 4px 2px}
+.marker i{transform:rotate(45deg);color:#fff;font-style:normal;font-size:12px}
+
+/* 文字与中性色 */
+.text-demo p{margin-bottom:8px}
+.neutral{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tag{color:var(--text-placeholder);font-size:12px;margin-top:8px}
+::selection{background:rgba(74,99,176,.20)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>河中医校园记忆地图 · 色彩规范预览</h1>
+  <p class="sub">
+    DESIGN-SPEC V1.0.0<br>
+    推导规则①　Hover = 本色混入 20% 白<br>
+    推导规则②　浅底 bg = 本色 20% 透明度（alpha-20），浅底 hover 加深至 28%（alpha-28）<br>
+    点击色块可复制色值<br>
+    同步规则　本页 demo 以规范为唯一基准，规范修订后同步更新
+  </p>
+
+  <!-- 两种变浅方式的区别 -->
+  <div class="card">
+    <h2>两种"变浅"方式的区别</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:24px">
+      <div style="flex:1;min-width:280px">
+        <p style="color:var(--text-primary);font-weight:600;margin-bottom:4px">Hover = 本色混入 20% 白</p>
+        <p class="note" style="margin-bottom:8px">烘焙出的不透明纯色 hex，任何底上固定不变——按钮底色需要稳定可预期。</p>
+        <span style="display:inline-block;padding:8px;background:#fff;border:1px solid var(--divider);border-radius:8px"><span style="display:block;width:72px;height:24px;border-radius:4px;background:#6E82C0"></span></span>
+        <span style="display:inline-block;padding:8px;background:var(--bg-layout);border-radius:8px"><span style="display:block;width:72px;height:24px;border-radius:4px;background:#6E82C0"></span></span>
+        <p class="note" style="margin:8px 0 0">白底 / 灰底上完全相同（#6E82C0）<br>算法（每个 RGB 通道独立算）：本色×0.8 + 255×0.2。例 R：74×0.8+255×0.2 ≈ 110 → 6E，G/B 同理 → #6E82C0</p>
+      </div>
+      <div style="flex:1;min-width:280px">
+        <p style="color:var(--text-primary);font-weight:600;margin-bottom:4px">浅底 bg = 本色 20% 透明度（alpha-20）</p>
+        <p class="note" style="margin-bottom:8px">保持半透明，随底自适应——标签/徽标在白卡片、灰页面上都自然。</p>
+        <span style="display:inline-block;padding:8px;background:#fff;border:1px solid var(--divider);border-radius:8px"><span style="display:block;width:72px;height:24px;border-radius:4px;background:rgba(74,99,176,.20)"></span></span>
+        <span style="display:inline-block;padding:8px;background:var(--bg-layout);border-radius:8px"><span style="display:block;width:72px;height:24px;border-radius:4px;background:rgba(74,99,176,.20)"></span></span>
+        <p class="note" style="margin:8px 0 0">白底 ≈ #DBE0EF，灰底上自动略灰、融入环境<br>算法（每个 RGB 通道独立算）：本色×0.2 + 底色×0.8。白底例 R：74×0.2+255×0.8 ≈ 219 → DB，G/B 同理 → ≈#DBE0EF</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 基础色板 -->
+  <div class="card">
+    <h2>第一层 · 基础色板</h2>
+    <p class="note">全站唯一写死 hex 的地方，语义 token 一律引用这里的色名</p>
+    <p style="font-size:13px;font-weight:600;color:var(--text-primary);margin:0 0 8px">主题色引用（primary · accent）</p>
+    <div class="palette" style="margin-bottom:16px">
+      <div class="swatch" data-hex="#4A63B0"><div class="c" style="background:var(--indigo)"></div><div class="t"><b>indigo</b><span>#4A63B0 · 靛蓝</span></div></div>
+      <div class="swatch" data-hex="#F2A65A"><div class="c" style="background:var(--apricot)"></div><div class="t"><b>apricot</b><span>#F2A65A · 杏橙</span></div></div>
+    </div>
+    <p style="font-size:13px;font-weight:600;color:var(--text-primary);margin:0 0 8px">功能色引用（success · warning · danger · info）</p>
+    <div class="palette" style="margin-bottom:16px">
+      <div class="swatch" data-hex="#4C9A70"><div class="c" style="background:var(--jade)"></div><div class="t"><b>jade</b><span>#4C9A70 · 玉绿</span></div></div>
+      <div class="swatch" data-hex="#E0932F"><div class="c" style="background:var(--amber)"></div><div class="t"><b>amber</b><span>#E0932F · 琥珀</span></div></div>
+      <div class="swatch" data-hex="#D9574E"><div class="c" style="background:var(--red)"></div><div class="t"><b>red</b><span>#D9574E · 朱红</span></div></div>
+      <div class="swatch" data-hex="#8A8F99"><div class="c" style="background:var(--gray)"></div><div class="t"><b>gray</b><span>#8A8F99 · 中性灰</span></div></div>
+    </div>
+    <p style="font-size:13px;font-weight:600;color:var(--text-primary);margin:0 0 8px">分类色引用（landscape · sport）</p>
+    <div class="palette">
+      <div class="swatch" data-hex="#3FA692"><div class="c" style="background:var(--teal)"></div><div class="t"><b>teal</b><span>#3FA692 · 青绿</span></div></div>
+      <div class="swatch" data-hex="#E66B4D"><div class="c" style="background:var(--coral)"></div><div class="t"><b>coral</b><span>#E66B4D · 珊瑚红</span></div></div>
+    </div>
+  </div>
+
+  <!-- 主题色 -->
+  <div class="card">
+    <h2>第二层 · 主题色</h2>
+    <p class="note">三态：正常 / Hover / 浅底 bg（bg 实际取值为 alpha-20，小字 hex 为白底等效、仅供对照）</p>
+    <div class="tri">
+      <div class="tri-name">主色 Primary<br><code>primary · indigo</code></div>
+      <div class="tri-cell w" style="background:var(--primary)">正常<br><small>#4A63B0</small></div>
+      <div class="tri-cell w" style="background:var(--primary-hover)">Hover<br><small>#6E82C0</small></div>
+      <div class="tri-cell l" style="background:var(--primary-bg)">浅底 bg<br><small>alpha-20 ≈ #DBE0EF</small></div>
+    </div>
+    <div class="tri">
+      <div class="tri-name">点缀 Accent<br><code>accent · apricot</code></div>
+      <div class="tri-cell w" style="background:var(--accent)">正常<br><small>#F2A65A</small></div>
+      <div class="tri-cell w" style="background:var(--accent-hover)">Hover<br><small>#F5B87B</small></div>
+      <div class="tri-cell l" style="background:var(--accent-bg)">浅底 bg<br><small>alpha-20 ≈ #FCEDDE</small></div>
+    </div>
+  </div>
+
+  <!-- 功能色 -->
+  <div class="card">
+    <h2>第二层 · 功能色</h2>
+    <p class="note">成功 / 警告 / 危险 / 信息（浅底同为主题色节的 alpha-20 约定）</p>
+    <div class="tri">
+      <div class="tri-name">成功 Success<br><code>success · jade</code></div>
+      <div class="tri-cell w" style="background:var(--success)">正常<br><small>#4C9A70</small></div>
+      <div class="tri-cell w" style="background:var(--success-hover)">Hover<br><small>#70AE8D</small></div>
+      <div class="tri-cell l" style="background:var(--success-bg)">浅底 bg<br><small>alpha-20 ≈ #DBEBE2</small></div>
+    </div>
+    <div class="tri">
+      <div class="tri-name">警告 Warning<br><code>warning · amber</code></div>
+      <div class="tri-cell w" style="background:var(--warning)">正常<br><small>#E0932F</small></div>
+      <div class="tri-cell w" style="background:var(--warning-hover)">Hover<br><small>#E6A959</small></div>
+      <div class="tri-cell l" style="background:var(--warning-bg)">浅底 bg<br><small>alpha-20 ≈ #F9E9D5</small></div>
+    </div>
+    <div class="tri">
+      <div class="tri-name">危险 Danger<br><code>danger · red</code></div>
+      <div class="tri-cell w" style="background:var(--danger)">正常<br><small>#D9574E</small></div>
+      <div class="tri-cell w" style="background:var(--danger-hover)">Hover<br><small>#E17971</small></div>
+      <div class="tri-cell l" style="background:var(--danger-bg)">浅底 bg<br><small>alpha-20 ≈ #F7DDDC</small></div>
+    </div>
+    <div class="tri">
+      <div class="tri-name">信息 Info<br><code>info · gray</code></div>
+      <div class="tri-cell w" style="background:var(--info)">正常<br><small>#8A8F99</small></div>
+      <div class="tri-cell w" style="background:var(--info-hover)">Hover<br><small>#A1A5AD</small></div>
+      <div class="tri-cell l" style="background:var(--info-bg)">浅底 bg<br><small>alpha-20 ≈ #E8E9EB</small></div>
+    </div>
+  </div>
+
+  <!-- 分类色 -->
+  <div class="card">
+    <h2>第二层 · 分类色 · 地点</h2>
+    <p class="note">四个独立 token；academic/life 当前色值与 primary/accent 相同，但可独立换色</p>
+    <div class="tri">
+      <div class="tri-name">景观<br><code>landscape · teal</code></div>
+      <div class="tri-cell w" style="background:var(--landscape)">正常<br><small>#3FA692</small></div>
+      <div class="tri-cell w" style="background:var(--landscape-hover)">Hover<br><small>#65B8A8</small></div>
+      <div class="tri-cell l" style="background:var(--landscape-bg)">浅底 bg<br><small>alpha-20 ≈ #D9EDE9</small></div>
+    </div>
+    <div class="tri">
+      <div class="tri-name">学术<br><code>academic · indigo</code></div>
+      <div class="tri-cell w" style="background:var(--academic)">正常<br><small>#4A63B0</small></div>
+      <div class="tri-cell w" style="background:var(--academic-hover)">Hover<br><small>#6E82C0</small></div>
+      <div class="tri-cell l" style="background:var(--academic-bg)">浅底 bg<br><small>alpha-20 ≈ #DBE0EF</small></div>
+    </div>
+    <div class="tri">
+      <div class="tri-name">生活<br><code>life · apricot</code></div>
+      <div class="tri-cell w" style="background:var(--life)">正常<br><small>#F2A65A</small></div>
+      <div class="tri-cell w" style="background:var(--life-hover)">Hover<br><small>#F5B87B</small></div>
+      <div class="tri-cell l" style="background:var(--life-bg)">浅底 bg<br><small>alpha-20 ≈ #FCEDDE</small></div>
+    </div>
+    <div class="tri">
+      <div class="tri-name">运动<br><code>sport · coral</code></div>
+      <div class="tri-cell w" style="background:var(--sport)">正常<br><small>#E66B4D</small></div>
+      <div class="tri-cell w" style="background:var(--sport-hover)">Hover<br><small>#EB8971</small></div>
+      <div class="tri-cell l" style="background:var(--sport-bg)">浅底 bg<br><small>alpha-20 ≈ #FAE1DB</small></div>
+    </div>
+  </div>
+
+  <!-- 热力图色带 -->
+  <div class="card">
+    <h2>热力图色带（地图热力开关）</h2>
+    <p class="note">从基础色板取色、按冷→热排序，传入地图 SDK 的 gradient 配置（0→1 均匀分布），不引入新色值</p>
+    <div style="height:32px;border-radius:8px;background:linear-gradient(90deg,#4A63B0,#3FA692,#4C9A70,#F2A65A,#E66B4D,#D9574E)"></div>
+    <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:12px;color:var(--text-secondary)">
+      <span>低<br>indigo<br>#4A63B0</span>
+      <span>较低<br>teal<br>#3FA692</span>
+      <span>中<br>jade<br>#4C9A70</span>
+      <span>较高<br>apricot<br>#F2A65A</span>
+      <span>高<br>coral<br>#E66B4D</span>
+      <span style="text-align:right">极高<br>red<br>#D9574E</span>
+    </div>
+  </div>
+
+  <!-- 实际组件效果 -->
+  <div class="card">
+    <h2>实际效果 · 按钮（悬停体验 Hover 色）</h2>
+    <p class="note">禁用态 = 整体透明度 50%；按下态沿用 Hover 色</p>
+    <div class="row">
+      <button class="btn btn-p">主按钮</button>
+      <button class="btn btn-d">危险按钮</button>
+      <button class="btn btn-o">次按钮</button>
+      <button class="btn btn-t">文字按钮</button>
+      <button class="btn btn-dis" disabled>禁用按钮</button>
+    </div>
+  </div>
+
+  <!-- Focus 光环与文本选中 -->
+  <div class="card">
+    <h2>Focus 光环与文本选中</h2>
+    <p class="note">Focus = 描边变主色 + 外圈 3px 光环（primary alpha-20）；文本选中（::selection）全站统一为 primary alpha-20——在本页任意文字上拖选即可体验</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <span style="height:32px;line-height:30px;padding:0 12px;border:1px solid var(--border-base);border-radius:4px;color:var(--text-placeholder);font-size:14px;background:#fff">输入框 · 默认</span>
+      <span style="height:32px;line-height:30px;padding:0 12px;border:1px solid var(--primary);border-radius:4px;color:var(--text-regular);font-size:14px;background:#fff;box-shadow:0 0 0 3px rgba(74,99,176,.20)">输入框 · Focus（带光环）</span>
+    </div>
+  </div>
+
+  <!-- 聊天气泡 -->
+  <div class="card">
+    <h2>聊天气泡（AI 助手页）</h2>
+    <p class="note">聊天区为白色容器；AI 气泡 = info-bg 浅灰（左），用户气泡 = primary-bg 浅靛（右），文字均 text-regular</p>
+    <div style="background:#fff;border:1px solid var(--border-base);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:16px">
+      <div style="align-self:flex-end;max-width:75%;background:var(--primary-bg);border-radius:12px;padding:12px;color:var(--text-regular)">图书馆附近有哪些适合拍照的地方？</div>
+      <div style="align-self:flex-start;max-width:75%;background:var(--info-bg);border-radius:12px;padding:12px;color:var(--text-regular)">推荐图书馆东侧的樱花道，三月下旬是最佳拍摄期；湖边看台傍晚光线最好，已有 23 篇相关记忆。</div>
+      <div style="align-self:flex-end;max-width:75%;background:var(--primary-bg);border-radius:12px;padding:12px;color:var(--text-regular)">好的，谢谢！</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>实际效果 · 徽标 / 标签（alpha-20 浅底，hover 加深至 alpha-28）</h2>
+    <p class="note">同一组徽标分别放在白底与灰底上——alpha 写法在灰底上也不会失真</p>
+    <div class="row"><span class="lbl">地点分类徽标（白底）</span>
+      <span class="badge" style="background:rgba(63,166,146,.20);color:var(--landscape)" onmouseover="this.style.background='rgba(63,166,146,.28)'" onmouseout="this.style.background='rgba(63,166,146,.20)'">景观</span>
+      <span class="badge" style="background:rgba(74,99,176,.20);color:var(--academic)" onmouseover="this.style.background='rgba(74,99,176,.28)'" onmouseout="this.style.background='rgba(74,99,176,.20)'">学术</span>
+      <span class="badge" style="background:rgba(242,166,90,.20);color:var(--life)" onmouseover="this.style.background='rgba(242,166,90,.28)'" onmouseout="this.style.background='rgba(242,166,90,.20)'">生活</span>
+      <span class="badge" style="background:rgba(230,107,77,.20);color:var(--sport)" onmouseover="this.style.background='rgba(230,107,77,.28)'" onmouseout="this.style.background='rgba(230,107,77,.20)'">运动</span>
+    </div>
+    <div class="row gray-strip"><span class="lbl">同上，置于 bg-layout 灰底</span>
+      <span class="badge" style="background:rgba(63,166,146,.20);color:var(--landscape)">景观</span>
+      <span class="badge" style="background:rgba(74,99,176,.20);color:var(--academic)">学术</span>
+      <span class="badge" style="background:rgba(242,166,90,.20);color:var(--life)">生活</span>
+      <span class="badge" style="background:rgba(230,107,77,.20);color:var(--sport)">运动</span>
+    </div>
+    <div class="row"><span class="lbl">公告分类徽标（引用功能色）</span>
+      <span class="badge" style="background:rgba(217,87,78,.20);color:var(--danger)">重要</span>
+      <span class="badge" style="background:rgba(76,154,112,.20);color:var(--success)">活动</span>
+      <span class="badge" style="background:rgba(224,147,47,.20);color:var(--warning)">时间调整</span>
+    </div>
+    <div class="row"><span class="lbl">状态徽标</span>
+      <span class="badge" style="background:rgba(76,154,112,.20);color:var(--success)">已发布</span>
+      <span class="badge" style="background:rgba(224,147,47,.20);color:var(--warning)">审核中</span>
+      <span class="badge" style="background:rgba(217,87,78,.20);color:var(--danger)">已拒绝</span>
+    </div>
+    <div class="row"><span class="lbl">角色徽标</span>
+      <span class="badge" style="background:rgba(242,166,90,.20);color:var(--accent)">超级管理员</span>
+      <span class="badge" style="background:rgba(74,99,176,.20);color:var(--primary)">管理员</span>
+      <span class="badge" style="background:rgba(138,143,153,.20);color:var(--info)">普通用户</span>
+      <span class="badge" style="background:#fff;border:1px solid var(--border-base);color:var(--text-secondary)">游客</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>实际效果 · 地图标记 Marker</h2>
+    <p class="note">四类地点配色全站一致：标记、徽标、筛选、后台 Radio 色块</p>
+    <div class="row">
+      <span class="marker" style="background:var(--landscape)"><i>景</i></span>
+      <span class="marker" style="background:var(--academic)"><i>学</i></span>
+      <span class="marker" style="background:var(--life)"><i>活</i></span>
+      <span class="marker" style="background:var(--sport)"><i>动</i></span>
+    </div>
+  </div>
+
+  <!-- 文字与中性色 -->
+  <div class="card">
+    <h2>文字色</h2>
+    <div class="text-demo">
+      <p style="color:var(--text-primary);font-size:16px;font-weight:500">标题 #000000 — 图书馆的黄昏，是记忆开始的地方</p>
+      <p style="color:var(--text-regular)">正文 #2C2C2C — 那天傍晚我们在图书馆后面的湖边坐了很久。</p>
+      <p style="color:var(--text-secondary);font-size:13px;line-height:20px">辅助 #666666 — 3 小时前 · 来自 王同学</p>
+      <p style="color:var(--text-placeholder)">占位 #999999 — 搜索地点、故事或同学…</p>
+      <p><span style="display:inline-block;background:var(--primary);color:#fff;border-radius:4px;padding:4px 8px">反白 #FFFFFF — 实心按钮/彩色底上的文字</span></p>
+    </div>
+  </div>
+
+  <!-- 边框 -->
+  <div class="card">
+    <h2>边框</h2>
+    <p class="note">唯一边框色：输入框、卡片描边、次按钮/下拉描边</p>
+    <div class="neutral" style="grid-template-columns:repeat(2,1fr)">
+      <div class="swatch" data-hex="#DCDFE6"><div class="c" style="background:#fff;border:2px solid var(--border-base)"></div><div class="t"><b>border-base</b><span>#DCDFE6 唯一边框</span></div></div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:12px;background:var(--bg-layout);border-radius:8px">
+        <span style="height:32px;line-height:30px;padding:0 16px;border:1px solid var(--border-base);border-radius:8px;color:var(--text-primary);font-size:14px;background:#fff">次按钮 · 默认</span>
+        <span style="height:32px;line-height:30px;padding:0 16px;border:1px solid var(--primary);border-radius:8px;color:var(--primary);font-size:14px;background:#fff">次按钮 · Hover</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 分割线 -->
+  <div class="card">
+    <h2>分割线</h2>
+    <p class="note">唯一分割线色：卡片内分割线、表格行线、导航栏/Tab 发丝线、列表项间分隔</p>
+    <div class="neutral" style="grid-template-columns:repeat(2,1fr)">
+      <div class="swatch" data-hex="#EBEEF5"><div class="c" style="background:#fff;display:flex;align-items:center;padding:0 12px"><div style="height:1px;background:var(--divider);width:100%"></div></div><div class="t"><b>divider</b><span>#EBEEF5 唯一分割线</span></div></div>
+      <div style="background:#fff;border:1px solid var(--divider);border-radius:8px;padding:0 16px;font-size:14px">
+        <div style="padding:8px 0;border-bottom:1px solid var(--divider);color:var(--text-regular)">列表项一</div>
+        <div style="padding:8px 0;border-bottom:1px solid var(--divider);color:var(--text-regular)">列表项二</div>
+        <div style="padding:8px 0;color:var(--text-regular)">列表项三</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 背景 -->
+  <div class="card">
+    <h2>背景</h2>
+    <p class="note">页面底 bg-layout / 容器 bg-container / 遮罩 bg-mask</p>
+    <div class="neutral" style="grid-template-columns:repeat(3,1fr)">
+      <div class="swatch" data-hex="#F2F3F5"><div class="c" style="background:var(--bg-layout)"></div><div class="t"><b>bg-layout</b><span>#F2F3F5 页面底</span></div></div>
+      <div class="swatch" data-hex="#FFFFFF"><div class="c" style="background:#fff;border:1px solid var(--divider)"></div><div class="t"><b>bg-container</b><span>#FFFFFF 卡片/导航/弹窗</span></div></div>
+      <div class="swatch" data-hex="rgba(0,0,0,.5)"><div class="c" style="background:var(--bg-mask)"></div><div class="t"><b>bg-mask</b><span>rgba(0,0,0,.5) 遮罩</span></div></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+document.querySelectorAll('.swatch').forEach(function(el){
+  el.addEventListener('click',function(){
+    var hex=el.getAttribute('data-hex');if(!hex)return;
+    navigator.clipboard&&navigator.clipboard.writeText(hex);
+    el.style.outline='2px solid #4A63B0';setTimeout(function(){el.style.outline=''},400);
+  });
+});
+</script>
+</body>
+</html>

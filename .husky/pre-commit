@@ -1,0 +1,3 @@
+node scripts/husky/check-branch-name.mjs || exit 1
+pnpm check:design || exit 1
+pnpm lint-staged

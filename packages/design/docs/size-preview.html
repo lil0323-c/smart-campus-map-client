@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>河中医记忆地图 — 组件尺寸规范预览 V1.0.0</title>
+<style>
+:root{
+  --primary:#4A63B0; --primary-hover:#6E82C0; --primary-bg:rgba(74,99,176,.20); --accent:#F2A65A;
+  --info-bg:rgba(138,143,153,.20); --danger:#D9574E;
+  --text-primary:#000000; --text-regular:#2C2C2C; --text-secondary:#666666; --text-placeholder:#999999;
+  --border-base:#DCDFE6; --divider:#EBEEF5; --bg-layout:#F2F3F5; --bg-container:#FFFFFF;
+  --shadow-card:0 2px 12px rgba(0,0,0,.06);
+  --shadow-popover:0 2px 12px rgba(0,0,0,.10);
+  --shadow-dialog:0 8px 24px rgba(0,0,0,.12);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg-layout);color:var(--text-regular);font:14px/1.6 -apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;padding:32px 16px 64px}
+.wrap{max-width:960px;margin:0 auto}
+h1{font-size:24px;color:var(--text-primary);font-weight:600}
+.sub{color:var(--text-secondary);margin:4px 0 24px}
+.card{background:var(--bg-container);border-radius:12px;padding:24px;margin-bottom:24px;box-shadow:var(--shadow-card)}
+h2{font-size:16px;color:var(--text-primary);font-weight:500;margin-bottom:4px}
+.note{color:var(--text-secondary);font-size:13px;margin-bottom:16px}
+code{background:var(--bg-layout);padding:1px 6px;border-radius:4px;font-size:12px}
+.examples{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;background:var(--primary);color:#fff;font-size:14px;padding:0 16px;border:none}
+.input-demo{background:#fff;border:1px solid var(--border-base);display:inline-flex;align-items:center;padding:0 12px;color:var(--text-placeholder);font-size:14px;width:180px}
+.tag{display:inline-flex;align-items:center;background:rgba(74,99,176,.20);color:var(--primary);font-size:12px;padding:0 8px;border-radius:999px}
+.avatar{border-radius:999px;background:var(--primary-bg);color:var(--primary);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.legend{color:var(--text-secondary);font-size:12px;margin-top:10px}
+.legend b{color:var(--text-regular);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>河中医校园记忆地图 · 组件尺寸规范预览</h1>
+  <p class="sub">
+    DESIGN-SPEC V1.0.0<br>
+    核心规则①　组件尺寸统一在规范「组件尺寸」章定义，新增组件的尺寸档位先入本章再使用<br>
+    核心规则②　移动端（App / H5）主控件高度覆盖为 44px，触控热区 ≥ 44px<br>
+    同步规则　本页 demo 以规范为唯一基准，规范修订后同步更新
+  </p>
+
+  <!-- 控件高度 -->
+  <div class="card">
+    <h2>控件高度（3 档 + App 覆盖）</h2>
+    <p class="note">以下控件均为 1:1 真实高度</p>
+    <div class="examples" style="align-items:flex-end">
+      <span style="text-align:center"><span class="tag" style="height:24px">学术</span><br><span style="font-size:12px;color:var(--text-secondary)">size-sm 24<br>小标签</span></span>
+      <span style="text-align:center"><span class="btn" style="height:32px;border-radius:8px">默认按钮</span><br><span style="font-size:12px;color:var(--text-secondary)">size-base 32<br>全局默认</span></span>
+      <span style="text-align:center"><span class="input-demo" style="height:32px;border-radius:4px">输入框</span><br><span style="font-size:12px;color:var(--text-secondary)">size-base 32<br>输入框</span></span>
+      <span style="text-align:center"><span class="btn" style="height:40px;border-radius:8px">✏ 发布记忆</span><br><span style="font-size:12px;color:var(--text-secondary)">size-lg 40<br>强调主按钮</span></span>
+      <span style="text-align:center"><span class="btn" style="height:44px;border-radius:8px;width:140px">App 主按钮</span><br><span style="font-size:12px;color:var(--text-secondary)">44 · App 覆盖<br>触控热区 ≥ 44</span></span>
+      <span style="text-align:center"><span class="tag" style="height:28px;font-size:12px">学术</span><br><span style="font-size:12px;color:var(--text-secondary)">28 · App 标签<br>比 Web 加大</span></span>
+    </div>
+  </div>
+
+  <!-- 图标尺寸 -->
+  <div class="card">
+    <h2>图标尺寸（4 档）</h2>
+    <p class="note">与相邻文字基线对齐，默认跟随字号</p>
+    <div class="examples" style="align-items:flex-end">
+      <span style="text-align:center"><span style="font-size:12px">📍</span><br><span style="font-size:12px;color:var(--text-secondary)">12</span></span>
+      <span style="text-align:center"><span style="font-size:16px">📍</span><br><span style="font-size:12px;color:var(--text-secondary)">16</span></span>
+      <span style="text-align:center"><span style="font-size:20px">📍</span><br><span style="font-size:12px;color:var(--text-secondary)">20</span></span>
+      <span style="text-align:center"><span style="font-size:24px">📍</span><br><span style="font-size:12px;color:var(--text-secondary)">24</span></span>
+    </div>
+  </div>
+
+  <!-- 结构尺寸 -->
+  <div class="card">
+    <h2>结构尺寸 · 头像 / 弹窗 / 抽屉 / 轮播</h2>
+    <p class="note">头像为 1:1 真实大小；弹窗 / 抽屉 / 轮播按约 0.3 倍缩小示意；导航栏 / 容器 / 后台骨架等布局尺寸见 spacing 预览页的「页面结构」</p>
+    <div class="examples" style="align-items:flex-end">
+      <span style="text-align:center"><span class="avatar" style="width:24px;height:24px;font-size:12px">王</span><br><span style="font-size:12px;color:var(--text-secondary)">24 · 评论</span></span>
+      <span style="text-align:center"><span class="avatar" style="width:32px;height:32px;font-size:14px">王</span><br><span style="font-size:12px;color:var(--text-secondary)">32 · 列表/导航栏</span></span>
+      <span style="text-align:center"><span class="avatar" style="width:80px;height:80px;font-size:24px">王</span><br><span style="font-size:12px;color:var(--text-secondary)">80 · 资料卡</span></span>
+    </div>
+    <div class="examples" style="margin-top:16px;align-items:flex-end">
+      <span style="text-align:center"><span style="display:inline-flex;align-items:center;justify-content:center;width:126px;height:72px;background:#fff;border-radius:12px;box-shadow:var(--shadow-dialog);font-size:12px;color:var(--text-secondary)">420 一般弹窗<br>登录引导/标签/用户</span></span>
+      <span style="text-align:center"><span style="display:inline-flex;align-items:center;justify-content:center;width:180px;height:72px;background:#fff;border-radius:12px;box-shadow:var(--shadow-dialog);font-size:12px;color:var(--text-secondary)">600 内容较多<br>地点编辑</span></span>
+      <span style="text-align:center"><span style="display:inline-flex;align-items:center;justify-content:center;width:252px;height:72px;background:#fff;border-radius:12px;box-shadow:var(--shadow-dialog);font-size:12px;color:var(--text-secondary)">900 最大档<br>发布记忆</span></span>
+    </div>
+    <div class="examples" style="margin-top:16px;align-items:flex-end">
+      <span style="text-align:center"><span style="display:inline-flex;align-items:center;justify-content:center;width:180px;height:72px;background:#fff;border-radius:12px 0 0 12px;box-shadow:var(--shadow-dialog);font-size:12px;color:var(--text-secondary)">抽屉 600<br>后台审核详情</span></span>
+      <span style="text-align:center"><span style="display:inline-flex;align-items:center;justify-content:center;width:252px;height:72px;background:#fff;border-radius:12px 0 0 12px;box-shadow:var(--shadow-dialog);font-size:12px;color:var(--text-secondary)">抽屉 900<br>更宽内容</span></span>
+      <span style="text-align:center"><span style="display:inline-flex;align-items:center;justify-content:center;width:252px;height:72px;background:#fff;border:1px solid var(--border-base);border-radius:12px;font-size:12px;color:var(--text-secondary)">地点头图轮播<br>高 240</span></span>
+    </div>
+    <p class="legend">居中弹窗三档（420 一般 / 600 内容显示不下 / 900 最大）、右侧抽屉两档（600 / 900）、地点头图轮播（高 240）；弹窗与抽屉阴影均为 shadow-dialog</p>
+  </div>
+</div>
+</body>
+</html>

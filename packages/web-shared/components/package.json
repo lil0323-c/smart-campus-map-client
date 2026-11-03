@@ -1,0 +1,30 @@
+{
+  "name": "@smart-campus-map/components",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "web 端共享组件库：src/base 为 antd 二次封装与通用基础组件（无业务语义），src/business 为 web/admin 通用业务组件",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "preinstall": "npx only-allow pnpm",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@smart-campus-map/tokens": "workspace:*"
+  },
+  "peerDependencies": {
+    "antd": "^6.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.3.0",
+    "antd": "^6.6.5",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.1",
+    "typescript": "~5.6.3"
+  }
+}

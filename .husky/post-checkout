@@ -1,0 +1,6 @@
+# 分支命名即时提醒（git 无创建分支钩子，无法拦截；硬性拦截在 pre-commit / pre-push）
+# post-checkout 参数：$1=切换前 HEAD，$2=切换后 HEAD，$3=1 表示分支切换（0 为文件级 checkout）
+[ "$3" = "1" ] || exit 0
+
+node scripts/husky/check-branch-name.mjs || true
+exit 0

@@ -1,0 +1,5 @@
+node scripts/husky/check-branch-name.mjs || exit 1
+pnpm check:design || exit 1
+pnpm lint || exit 1
+pnpm -r typecheck || exit 1
+pnpm build || exit 1
