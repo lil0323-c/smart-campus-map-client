@@ -1,6 +1,8 @@
 # AGENTS.md
 
-本文件面向在本仓库工作的 AI agent 与开发者，说明项目边界与硬性规则。
+本文件面向在本目录工作的 AI agent 与开发者，说明本目录的边界与硬性规则。
+
+> **AI 协作机制**：本目录文件（含 tokens.json）AI 可直接修改、无需逐项确认；修改后的即时校验、报告纪律（只报告、不自动修复、等开发者确认）与漂移检测见根 AGENTS.md「design 约束」与「AI 行为指引」。
 
 ## 项目定位
 
@@ -11,7 +13,30 @@
 
 本目录位于 smart-campus-map-client monorepo 内，各端（sites / apps）同仓直接消费，不涉及跨仓分发。
 
-## 边界规则（必须遵守）
+## 命令与验证
+
+```bash
+pnpm build:tokens    # 仓库根执行：由 tokens.json 重新生成全部产物
+pnpm check:design    # 校验产物与源同步、SPEC↔tokens 一致（pre-commit 钩子自动执行）
+```
+
+## 约定
+
+### token 工作流
+
+1. 修改 `tokens/tokens.json`（唯一源文件；规范数值变更须先走下方「规范修改流程」的 SPEC 步骤）
+2. 新增 token 维度时，同步更新 `tokens/build.mjs` 的生成逻辑（CSS 变量 / TS 导出 / Dart 三处映射）
+3. 重新生成产物并验证与源同步（命令见「命令与验证」）；
+4. 本目录（源）与产物同一次提交
+
+### 文档维护约定
+
+- token 键的删改为破坏性变更，需在 README.md 变更记录中说明，并知会 Web / Flutter 两端。
+- 目录结构、生成器、工作流等任何使本文内容与现实不符的变更，本文件（AGENTS.md）必须随代码**同 PR 更新**，禁止留下过期描述。
+
+## 红线
+
+### 边界规则（必须遵守）
 
 本目录**只包含规范与 token/变量**，以下内容一律不得加入：
 
@@ -24,30 +49,14 @@
 
 新增内容前自问：这是"规范/变量的定义"，还是"实现/产品需求"？后者一律不进本仓库。
 
-## token 工作流
-
-1. 修改 `tokens/tokens.json`（唯一源文件；规范数值变更须先走下方「规范修改流程」的 SPEC 步骤）
-2. 新增 token 维度时，同步更新 `tokens/build.mjs` 的生成逻辑（CSS 变量 / TS 导出 / Dart 三处映射）
-3. 在仓库根执行 `pnpm build:tokens` 重新生成产物；
-4. 本目录（源）与产物同一次提交
-
-验证产物与源同步：`pnpm check:design`（pre-commit 钩子自动执行）。
-
-> **AI 协作机制**：本目录文件（含 tokens.json）AI 可直接修改、无需逐项确认；修改后的即时校验、报告纪律（只报告、不自动修复、等开发者确认）与漂移检测见根 AGENTS.md「design 约束」与「AI 行为指引」。
-
-## 规范修改流程（必须遵守）
+### 规范修改流程（必须遵守）
 
 任何规范数值/规则的修改，**必须先改 `docs/DESIGN-SPEC.md`（唯一基准），再同步所有关联内容**，禁止只改下游不改 SPEC、或各处单独改导致不一致：
 
 1. 先修改 `docs/DESIGN-SPEC.md`（App 端差异项同步改 `docs/DESIGN-SPEC-APP.md`）；
 2. 同步修改受影响的 preview HTML（`docs/` 下各维度预览页）——demo 以 SPEC 为唯一基准，不得出现规范之外的取值；
 3. 同步修改 README.md / README-WEB.md / README-FLUTTER.md 中引用了该数值或规则的位置（示例代码、变量名清单、档位说明等）；
-4. 若涉及 token 键值：按上方 token 工作流改 `tokens/tokens.json` 并重新生成 `dist/`；
+4. 若涉及 token 键值：按上方「token 工作流」改 `tokens/tokens.json` 并重新生成 `dist/`；
 5. 章节增删、改名、调序时，同步更新 SPEC 目录。
 
 提交前自查：全仓 grep 修改的数值/键名，确认无遗漏的旧值残留。
-
-## 文档维护约定
-
-- token 键的删改为破坏性变更，需在 README.md 变更记录中说明，并知会 Web / Flutter 两端。
-- 目录结构、生成器、工作流等任何使本文内容与现实不符的变更，本文件（AGENTS.md）必须随代码**同 PR 更新**，禁止留下过期描述。

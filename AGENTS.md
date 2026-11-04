@@ -8,11 +8,60 @@
 2. 样式值只用 design token，禁止写死；
 3. 交付前 `check:design` / `lint` / `typecheck` / `build` 四条全绿。
 
-## 项目概览
+## 项目概述与结构
 
 智慧校园（河中医）客户端 monorepo：`sites/`（各站点应用）、`apps/`（移动端）、`packages/`（共享层）。技术栈、模块明细与启动方式见根 README（改某个模块时，其技术栈以该模块的 package.json 与代码为准）。
 
-## Git 操作红线（AI agent 必须遵守）
+### 包归属规则（新增代码先判断去向）
+
+| 代码类型 | 去向 |
+| --- | --- |
+| 通用基础组件（无业务语义，有封装价值） | `packages/web-shared/components/src/base/` |
+| sites 下 web 和 admin 通用的共享组件 | `packages/web-shared/components/src/business/` |
+| 只在单个应用使用的组件/逻辑 | 该应用的 `src/` 内 |
+| 设计值（颜色/间距等） | `packages/design/`（规范修改流程见其 AGENTS.md） |
+| 移动端代码 | `apps/`（Flutter/原生端），当前勿写入 |
+
+## 命令与验证
+
+日常开发命令（`dev:*` / `build:*` / `preview:*` 等）见根 `package.json` 的 scripts，此处不另维护清单。改动交付前必须全绿：
+
+```bash
+pnpm check:design      # design 约束
+pnpm lint              # eslint（规则见根 .eslintrc.cjs）
+pnpm typecheck         # 全部包类型检查
+pnpm build             # 生产构建（tokens → web → admin）
+```
+
+分支命名、提交信息、`check:design` 另有机器校验在提交与回合链路自动执行（规则分见「分支与提交规范」「design 约束」），无需手动运行。
+
+## 约定
+
+- 包管理只用 **pnpm**（根与各 workspace 包的 `preinstall` 钩子用 only-allow 拦截 npm/yarn 安装；注意 npm 7+ 会先把文件解压进 `node_modules` 再运行 preinstall，拦截报错退出后删除残留重装即可），`package-lock.json` / `yarn.lock` 已在 `.gitignore` 拦截入库；
+- **Node 版本锚定 18**：`.nvmrc` 声明版本，依赖的 Node 兼容性由 lockfile 锁定与「依赖新增需先报告」把关；不开 `engine-strict`——它会在依赖解析阶段抢先报错，盖掉 preinstall 的 pnpm 拦截提示；
+- **新增工具链配置类型时**（如 prettier、stylelint），其配置文件的修改确认须在同一变更中落地：把路径模式加入 `scripts/agent/guard-design.mjs` 的确认集与 `.claude/settings.json` 的 `permissions.ask`（现有清单见「Agent 工具接入」），防止确认机制因枚举不全而遗漏。
+- 包间依赖一律用 `workspace:*` 协议；
+- `packages/web-shared/` 下含 react / react-dom / antd 依赖的包，必须将其声明为 peerDependencies，由应用安装，禁止重复打包；
+- TypeScript strict 模式；代码风格遵循根 `.eslintrc.cjs`；
+- 现阶段**无单元测试基础设施**，质量门禁为 lint + typecheck + build（见「命令与验证」），勿擅自引入测试框架；
+- **依赖新增需先报告**：发现需要新增依赖时，向开发者说明名称、用途与备选方案，获得确认后再添加；禁止擅自安装，也不得为避免确认而默默绕开或降级实现；
+- 代码注释、提交信息、PR 描述一律使用中文；
+- **文档同步义务**：技术栈、目录、命令、规则等任何使本文内容与现实不符的变更，AGENTS.md 必须随代码**同 PR 更新**，禁止留下过期描述；其他改动同步更新对应包的 README 即可。指向其他文档时只指文档本身、不枚举其章节内容（防目标文档调整后指针过期）；
+
+### 分支与提交规范（GitHub Flow + Conventional Commits）
+
+- `master/main` 是唯一主干，永远处于可构建可运行状态，**受保护，禁止直接 push**；
+- 所有工作在短期分支进行，切分支前先同步最新 master/main，完成后通过 Pull Request 合回（PR 描述模板见根目录 `PULL_REQUEST_TEMPLATE.md`），合入后删除分支；
+- 一个分支只做一件事，保持 PR 粒度可评审、可回滚；合并方式 **squash merge**，保持 master/main 线性历史；
+- 规范/token 变更走 `docs/` 或 `chore/` 分支（产物同步要求见「design 约束」）。
+
+分支命名（全词前缀 + 短横线描述）：`feature/` 新功能、`bugfix/` 修复缺陷、`hotfix/` 线上紧急修复、`chore/` 工程依赖、`docs/` 纯文档、`refactor/` 重构，如 `feature/map-search`。机器校验：`scripts/husky/check-branch-name.mjs`（pre-commit / pre-push 钩子）。
+
+提交信息：`<type>: <中文描述>`，type 取值 `feat` / `fix` / `chore` / `docs` / `refactor` / `test` / `build` / `ci`，如 `feat: 地图页增加关键词搜索`。机器校验：`scripts/husky/check-commit-msg.mjs`（commit-msg 钩子）；需要更细规则时整体迁移 commitlint 并删除自写脚本。
+
+## 红线
+
+### Git 操作红线（AI agent 必须遵守）
 
 AI agent **禁止主动执行任何改写 git 状态或历史的命令**，包括但不限于：`git add`、`git commit`、`git push`、`git pull`、`git reset`、`git rebase`、`git checkout --`、`git restore`、`git stash`、`git merge`、`git clean`、`git rm`、`git mv`、`git config`、`git tag`、分支的创建/删除/切换。
 
@@ -21,6 +70,12 @@ AI agent **禁止主动执行任何改写 git 状态或历史的命令**，包�
 允许自由使用的只读命令：`git status`、`git log`、`git diff`、`git show`、`git branch --show-current` 等查询类操作。
 
 通用高危操作同样适用此例外原则：`rm -rf` 等不可逆删除，必须先向开发者说明影响范围并获得明确同意；`./dist`、`node_modules` 等可重建产物的常规清理不在此列。文件修改默认放开，不受本条限制。
+
+### 敏感文件
+
+- 不读取、不展示密钥内容；
+- `.env`、`.env.local`、`.env.*.local` 等本地私密文件不入库（已在 `.gitignore` 拦截），AI 用 Read 工具读取这三类文件由 `permissions.deny` 机械拦截（`cat` 等命令行读法靠本条软规则）；
+- `.env.development` / `.env.production` 只放可公开的非机密配置（如 `VITE_USE_MOCK`）。
 
 ## 强约束机制（拦截即停止）
 
@@ -44,19 +99,7 @@ AI agent **禁止主动执行任何改写 git 状态或历史的命令**，包�
 
 钩子机制详见 `scripts/AGENT-HOOKS.md`。
 
-## 包归属规则（新增代码先判断去向）
-
-仓库模块组成介绍见根 README，本节只管归属判断：
-
-| 代码类型 | 去向 |
-| --- | --- |
-| 通用基础组件（无业务语义，有封装价值） | `packages/web-shared/components/src/base/` |
-| sites 下 web 和 admin 通用的共享组件 | `packages/web-shared/components/src/business/` |
-| 只在单个应用使用的组件/逻辑 | 该应用的 `src/` 内 |
-| 设计值（颜色/间距等） | `packages/design/`（规范修改流程见其 AGENTS.md） |
-| 移动端代码 | `apps/`（Flutter/原生端），当前勿写入 |
-
-## design 约束（必须遵守）
+### design 约束（必须遵守）
 
 设计值的唯一源文件是 `packages/design/tokens/tokens.json`；整个 `packages/design/` 目录（tokens.json、SPEC、preview 等）AI 可直接修改、无需逐项确认，修改须走 `packages/design/AGENTS.md` 的规范修改流程。
 
@@ -66,44 +109,8 @@ AI agent **禁止主动执行任何改写 git 状态或历史的命令**，包�
 2. `packages/web-shared/tokens/dist/` 是产物区：只由 `pnpm build:tokens` 生成，**禁止修改**；
 3. 规范变更必须同步全部下游（SPEC、preview、README、tokens.json、产物），并在同一次提交。
 
-### AI 行为指引
+#### AI 行为指引
 
 1. **先查后用**：写样式前先查 `packages/web-shared/tokens/dist/index.d.ts`（TS 常量）或 `tokens.css`（CSS 变量），确认已有 token 是否覆盖需求；
 2. **缺 token 时停下来**：不得自行用字面值兜底——向开发者报告场景并给出建议的 token 键名，由开发者决定新增 token 还是 `// design-allow` 豁免；
 3. **design-watch 报告只转达、不自动修复**：收到不一致、色值提醒或漂移报告时，将内容报告给开发者，等待确认后再处理，不擅自修复；
-
-## 工程约定
-
-- 包管理只用 **pnpm**（根与各 workspace 包的 `preinstall` 钩子用 only-allow 拦截 npm/yarn 安装；注意 npm 7+ 会先把文件解压进 `node_modules` 再运行 preinstall，拦截报错退出后删除残留重装即可），`package-lock.json` / `yarn.lock` 已在 `.gitignore` 拦截入库；
-- **Node 版本锚定 18**：`.nvmrc` 声明版本，依赖的 Node 兼容性由 lockfile 锁定与「依赖新增需先报告」把关；不开 `engine-strict`——它会在依赖解析阶段抢先报错，盖掉 preinstall 的 pnpm 拦截提示；
-- **新增工具链配置类型时**（如 prettier、stylelint），其配置文件的修改确认须在同一变更中落地：把路径模式加入 `scripts/agent/guard-design.mjs` 的确认集与 `.claude/settings.json` 的 `permissions.ask`（现有清单见「Agent 工具接入」），防止确认机制因枚举不全而遗漏。
-- 包间依赖一律用 `workspace:*` 协议；
-- `packages/web-shared/` 下含 react / react-dom / antd 依赖的包，必须将其声明为 peerDependencies，由应用安装，禁止重复打包；
-- TypeScript strict 模式；代码风格遵循根 `.eslintrc.cjs`；
-- 现阶段**无单元测试基础设施**，质量门禁为 lint + typecheck + build，勿擅自引入测试框架；
-- **依赖新增需先报告**：发现需要新增依赖时，向开发者说明名称、用途与备选方案，获得确认后再添加；禁止擅自安装，也不得为避免确认而默默绕开或降级实现；
-- 代码注释、提交信息、PR 描述一律使用中文；
-- **文档同步义务**：技术栈、目录、命令、规则等任何使本文内容与现实不符的变更，AGENTS.md 必须随代码**同 PR 更新**，禁止留下过期描述；其他改动同步更新对应包的 README 即可。指向其他文档时只指文档本身、不枚举其章节内容（防目标文档调整后指针过期）；
-- **敏感文件**：不读取、不展示密钥内容；`.env`、`.env.local`、`.env.*.local` 等本地私密文件不入库（已在 `.gitignore` 拦截），AI 用 Read 工具读取这三类文件由 `permissions.deny` 机械拦截（`cat` 等命令行读法靠本条软规则）；`.env.development` / `.env.production` 只放可公开的非机密配置（如 `VITE_USE_MOCK`）。
-
-## 交付自查
-
-日常开发命令（`dev:*` / `build:*` / `preview:*` 等）见根 `package.json` 的 scripts，此处不另维护清单。改动交付前必须全绿：
-
-```bash
-pnpm check:design      # design 约束
-pnpm lint              # eslint（规则见根 .eslintrc.cjs）
-pnpm typecheck         # 全部包类型检查
-pnpm build             # 生产构建（tokens → web → admin）
-```
-
-## 分支与提交规范（GitHub Flow + Conventional Commits）
-
-- `master/main` 是唯一主干，永远处于可构建可运行状态，**受保护，禁止直接 push**；
-- 所有工作在短期分支进行，切分支前先同步最新 master/main，完成后通过 Pull Request 合回（PR 描述模板见根目录 `PULL_REQUEST_TEMPLATE.md`），合入后删除分支；
-- 一个分支只做一件事，保持 PR 粒度可评审、可回滚；合并方式 **squash merge**，保持 master/main 线性历史；
-- 规范/token 变更走 `docs/` 或 `chore/` 分支（产物同步要求见「design 约束」）。
-
-分支命名（全词前缀 + 短横线描述）：`feature/` 新功能、`bugfix/` 修复缺陷、`hotfix/` 线上紧急修复、`chore/` 工程依赖、`docs/` 纯文档、`refactor/` 重构，如 `feature/map-search`。机器校验：`scripts/husky/check-branch-name.mjs`（pre-commit / pre-push 钩子）。
-
-提交信息：`<type>: <中文描述>`，type 取值 `feat` / `fix` / `chore` / `docs` / `refactor` / `test` / `build` / `ci`，如 `feat: 地图页增加关键词搜索`。机器校验：`scripts/husky/check-commit-msg.mjs`（commit-msg 钩子）；需要更细规则时整体迁移 commitlint 并删除自写脚本。
