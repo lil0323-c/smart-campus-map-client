@@ -35,5 +35,8 @@ yarn.lock
 CLAUDE.local.md
 AGENTS.local.md
 
+# 本地临时工作区（评审副本等，勿入库）
+tmp/
+
 # web-shared/tokens/dist 是受 git 跟踪的生成产物（与 packages/design 源联动提交），不受上方 dist* 规则影响
 !packages/web-shared/tokens/dist/

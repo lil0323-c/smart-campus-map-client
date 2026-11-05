@@ -1,3 +1,10 @@
-node scripts/husky/check-branch-name.mjs || exit 1
+pnpm check:branch || exit 1
 pnpm check:design || exit 1
+# 结构一致性（sites 登记 / 引用路径 / 集合一致性）：只读几个文件，开销可忽略，无条件执行
+pnpm check:structure || exit 1
+# 约束体系文件（钩子脚本 / 权限配置 / 行为规则文档）变更时，跑钩子单测与三处一致性校验
+if git diff --cached --name-only | grep -qE '^scripts/|^\.claude/settings[^/]*\.json$|^AGENTS\.md$'; then
+  pnpm test:hooks || exit 1
+  pnpm check:confirm-set || exit 1
+fi
 pnpm lint-staged

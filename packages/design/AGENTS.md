@@ -24,7 +24,7 @@ pnpm check:design    # 校验产物与源同步、SPEC↔tokens 一致（pre-com
 
 ### token 工作流
 
-1. 修改 `tokens/tokens.json`（唯一源文件；规范数值变更须先走下方「规范修改流程」的 SPEC 步骤）
+1. 修改 `tokens/tokens.json`（唯一源文件；规范数值变更须先走下方「规范修改流程」）
 2. 新增 token 维度时，同步更新 `tokens/build.mjs` 的生成逻辑（CSS 变量 / TS 导出 / Dart 三处映射）
 3. 重新生成产物并验证与源同步（命令见「命令与验证」）；
 4. 本目录（源）与产物同一次提交
@@ -51,12 +51,4 @@ pnpm check:design    # 校验产物与源同步、SPEC↔tokens 一致（pre-com
 
 ### 规范修改流程（必须遵守）
 
-任何规范数值/规则的修改，**必须先改 `docs/DESIGN-SPEC.md`（唯一基准），再同步所有关联内容**，禁止只改下游不改 SPEC、或各处单独改导致不一致：
-
-1. 先修改 `docs/DESIGN-SPEC.md`（App 端差异项同步改 `docs/DESIGN-SPEC-APP.md`）；
-2. 同步修改受影响的 preview HTML（`docs/` 下各维度预览页）——demo 以 SPEC 为唯一基准，不得出现规范之外的取值；
-3. 同步修改 README.md / README-WEB.md / README-FLUTTER.md 中引用了该数值或规则的位置（示例代码、变量名清单、档位说明等）；
-4. 若涉及 token 键值：按上方「token 工作流」改 `tokens/tokens.json` 并重新生成 `dist/`；
-5. 章节增删、改名、调序时，同步更新 SPEC 目录。
-
-提交前自查：全仓 grep 修改的数值/键名，确认无遗漏的旧值残留。
+任何规范数值/规则的修改，**必须先改 `docs/DESIGN-SPEC.md`（唯一基准），再同步所有关联内容**（受影响 preview、三份 README、tokens.json 与产物、SPEC 目录），禁止只改下游不改 SPEC、或各处单独改导致不一致；提交前全仓 grep 修改的数值/键名，零旧值残留。Claude Code 下的完整操作手册见 `.claude/skills/design-spec-change/`。

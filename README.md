@@ -36,7 +36,9 @@ pnpm dev:admin                     # 后台 http://localhost:5174
 | --- | --- |
 | `pnpm build:tokens` | 从 packages/design 重新生成 token 产物（web 出口 → web-shared/tokens/dist） |
 | `pnpm check:design` | design 约束校验（检查内容见 [scripts/README.md](scripts/README.md)） |
-| `pnpm check:structure` | sites 子项目登记完整性检查（根命令 / 扫描 / README） |
+| `pnpm check:structure` | 结构一致性检查（sites 登记 / 引用路径 / 集合一致性 / 文档↔现实） |
+| `pnpm check:confirm-set` | 确认集三处一致性（pre-tool-guard ↔ settings.ask ↔ AGENTS.md） |
+| `pnpm test:hooks` | 钩子与校验脚本的行为单测（node:test，零依赖） |
 | `pnpm lint` | eslint 全仓校验（规则见根 `.eslintrc.cjs`） |
 | `pnpm dev:web` / `pnpm dev:admin` | 启动前台 / 后台开发服务器 |
 | `pnpm typecheck` | 全部包类型检查 |

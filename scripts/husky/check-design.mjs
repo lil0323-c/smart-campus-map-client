@@ -2,7 +2,8 @@
 // design 约束校验（AGENTS.md「design 约束」的机器执行层）：
 //   1. tokens 产物同步检查 —— packages/web-shared/tokens/dist 必须与 packages/design 源一致
 //      （重建到临时目录后 diff，逻辑见 ./design-consistency.mjs，与 design-watch.mjs 共用）
-//   2. SPEC ↔ tokens 一致性 —— 色值不允许绕过 DESIGN-SPEC.md 定义，改了 SPEC 不许漏改 tokens
+//   2. SPEC ↔ tokens 一致性 —— 色值不允许绕过 DESIGN-SPEC.md / DESIGN-SPEC-APP.md
+//      定义，改了 SPEC 不许漏改 tokens
 //   3. 写死设计值扫描 —— 源码禁止 hex / 颜色函数 / CSS 颜色关键字等写死色值
 //     （行尾 // design-allow 豁免）
 //
@@ -43,7 +44,7 @@ if (distErr) {
 const specErr = checkSpecTokensConsistency(root);
 if (specErr) {
   errors.push(
-    '[SPEC 一致性] tokens.json 与 DESIGN-SPEC.md 不一致' +
+    '[SPEC 一致性] tokens.json 与 DESIGN-SPEC.md / DESIGN-SPEC-APP.md 不一致' +
       '（规范数值须先改 SPEC 再同步 tokens，见 packages/design/AGENTS.md）：\n' +
       specErr,
   );
