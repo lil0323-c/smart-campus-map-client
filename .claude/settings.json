@@ -1,6 +1,18 @@
 {
   "permissions": {
     "disableBypassPermissionsMode": "disable",
+    "defaultMode": "acceptEdits",
+    "allow": [
+      "Edit(./.claude/**)",
+      "Write(./.claude/**)",
+      "Edit(./packages/design/**)",
+      "Write(./packages/design/**)",
+      "Bash(pnpm build:tokens:*)",
+      "Bash(pnpm check:design:*)",
+      "Bash(grep:*)",
+      "Bash(rsync:*)",
+      "Bash(mkdir:*)"
+    ],
     "ask": [
       "Bash(git add:*)",
       "Bash(git am:*)",
@@ -29,28 +41,14 @@
       "Bash(git tag:*)",
       "Bash(git update-ref:*)",
       "Bash(git worktree:*)",
-      "Edit(./AGENTS.md)",
       "Edit(./**/AGENTS.md)",
-      "Edit(./.claude/**)",
-      "Edit(./.eslintrc*)",
-      "Edit(./eslint.config.*)",
-      "Edit(./.gitignore)",
-      "Edit(./**/.gitignore)",
+      "Edit(./.claude/settings*.json)",
       "Edit(./.husky/**)",
-      "Edit(./scripts/**)",
-      "Edit(./tsconfig*.json)",
-      "Edit(./**/tsconfig*.json)",
-      "Write(./AGENTS.md)",
+      "Edit(./scripts/**/*.mjs)",
       "Write(./**/AGENTS.md)",
-      "Write(./.claude/**)",
-      "Write(./.eslintrc*)",
-      "Write(./eslint.config.*)",
-      "Write(./.gitignore)",
-      "Write(./**/.gitignore)",
+      "Write(./.claude/settings*.json)",
       "Write(./.husky/**)",
-      "Write(./scripts/**)",
-      "Write(./tsconfig*.json)",
-      "Write(./**/tsconfig*.json)"
+      "Write(./scripts/**/*.mjs)"
     ],
     "deny": [
       "Read(./.env)",
@@ -68,7 +66,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node scripts/agent/guard-design.mjs",
+            "command": "node scripts/agent/pre-tool-guard.mjs",
             "timeout": 5
           }
         ]
@@ -81,6 +79,11 @@
           {
             "type": "command",
             "command": "node scripts/agent/format-edit.mjs",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "node scripts/agent/mark-edit.mjs",
             "timeout": 5
           },
           {
@@ -108,7 +111,7 @@
           {
             "type": "command",
             "command": "node scripts/agent/check-after-edit.mjs",
-            "timeout": 30
+            "timeout": 60
           }
         ]
       }

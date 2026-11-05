@@ -2,5 +2,5 @@
 # post-checkout 参数：$1=切换前 HEAD，$2=切换后 HEAD，$3=1 表示分支切换（0 为文件级 checkout）
 [ "$3" = "1" ] || exit 0
 
-node scripts/husky/check-branch-name.mjs || true
+pnpm check:branch || true
 exit 0

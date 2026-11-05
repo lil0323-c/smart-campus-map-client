@@ -17,8 +17,11 @@
     "build:admin": "pnpm --filter @smart-campus-map/admin build",
     "preview:web": "pnpm --filter @smart-campus-map/web preview",
     "preview:admin": "pnpm --filter @smart-campus-map/admin preview",
+    "check:branch": "node scripts/husky/check-branch-name.mjs",
     "check:design": "node scripts/husky/check-design.mjs",
-    "check:structure": "node scripts/check-structure.mjs",
+    "check:confirm-set": "node scripts/husky/check-confirm-set.mjs",
+    "check:structure": "node scripts/husky/check-structure.mjs",
+    "test:hooks": "node --test scripts/",
     "lint": "eslint . --ext .ts,.tsx,.mts,.cts,.mjs,.js,.cjs",
     "typecheck": "pnpm -r typecheck",
     "prepare": "husky"

@@ -6,9 +6,9 @@
 
 | 钩子 | 触发时机 | 执行的检查 |
 |---|---|---|
-| `pre-commit` | 每次 commit | 分支命名校验 → `pnpm check:design` → `lint-staged`（staged 文件排版修复） |
+| `pre-commit` | 每次 commit | `check:branch` → `check:design` → `check:structure` →（约束体系文件变更时）`test:hooks` + `check:confirm-set` → `lint-staged`（staged 文件排版修复） |
 | `commit-msg` | commit 提交信息生成后 | 提交信息格式校验（Conventional Commits） |
-| `pre-push` | 每次 push | 分支命名 → `check:design` → 全量 `lint` → 全量 `typecheck` → 全量 `build` |
+| `pre-push` | 每次 push | `check:branch` → `check:design` → 全量 `lint` → 全量 `typecheck` → 全量 `build` |
 | `post-checkout` | 切换分支后 | 分支命名**提醒**（不拦截；git 无"创建分支"钩子，硬拦放在 pre-commit / pre-push） |
 
 ## 2. 校验脚本（scripts/husky/）
@@ -16,8 +16,10 @@
 | 脚本 | 校验内容 |
 |---|---|
 | `check-design.mjs` | tokens 产物与 design 源同步（重建 diff）+ SPEC↔tokens 一致性 + src 写死色值扫描（`design-allow` 豁免） |
-| `check-branch-name.mjs` | 分支前缀（`feature/`、`bugfix/` 等） |
-| `check-commit-msg.mjs` | Conventional Commits 格式 |
+| `check-branch-name.mjs` | 分支前缀（`feature/`、`bugfix/` 等）；detached HEAD 不在分支上，静默放行 |
+| `check-commit-msg.mjs` | Conventional Commits 格式（冒号后恰好一个空格；Merge/Revert 等自动生成信息放行） |
+| `check-confirm-set.mjs` | pre-tool-guard 确认集 ↔ settings.json ask 兜底 ↔ AGENTS.md 清单的三处一致性 |
+| `check-structure.mjs` | sites/ 登记、引用路径、集合一致性（排版类型三处同源、FLAG⊇SCAN）、文档↔现实一致性 |
 | `design-consistency.mjs` | `check-design.mjs` 与 `agent/design-watch.mjs` 共用的校验逻辑（产物同步 + SPEC↔tokens + 写死色值扫描） |
 
 ## 3. 约定

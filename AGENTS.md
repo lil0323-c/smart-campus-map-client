@@ -33,17 +33,16 @@ pnpm typecheck         # 全部包类型检查
 pnpm build             # 生产构建（tokens → web → admin）
 ```
 
-分支命名、提交信息、`check:design` 另有机器校验在提交与回合链路自动执行（规则分见「分支与提交规范」「design 约束」），无需手动运行。
+分支命名、提交信息、`check:design`、`check:structure` 等另有机器校验在提交与回合链路自动执行（规则分见「分支与提交规范」「design 约束」），无需手动运行。
 
 ## 约定
 
 - 包管理只用 **pnpm**（根与各 workspace 包的 `preinstall` 钩子用 only-allow 拦截 npm/yarn 安装；注意 npm 7+ 会先把文件解压进 `node_modules` 再运行 preinstall，拦截报错退出后删除残留重装即可），`package-lock.json` / `yarn.lock` 已在 `.gitignore` 拦截入库；
 - **Node 版本锚定 18**：`.nvmrc` 声明版本，依赖的 Node 兼容性由 lockfile 锁定与「依赖新增需先报告」把关；不开 `engine-strict`——它会在依赖解析阶段抢先报错，盖掉 preinstall 的 pnpm 拦截提示；
-- **新增工具链配置类型时**（如 prettier、stylelint），其配置文件的修改确认须在同一变更中落地：把路径模式加入 `scripts/agent/guard-design.mjs` 的确认集与 `.claude/settings.json` 的 `permissions.ask`（现有清单见「Agent 工具接入」），防止确认机制因枚举不全而遗漏。
 - 包间依赖一律用 `workspace:*` 协议；
 - `packages/web-shared/` 下含 react / react-dom / antd 依赖的包，必须将其声明为 peerDependencies，由应用安装，禁止重复打包；
 - TypeScript strict 模式；代码风格遵循根 `.eslintrc.cjs`；
-- 现阶段**无单元测试基础设施**，质量门禁为 lint + typecheck + build（见「命令与验证」），勿擅自引入测试框架；
+- **业务代码现阶段无单元测试基础设施**，质量门禁为 lint + typecheck + build（见「命令与验证」），勿擅自引入测试框架（`scripts/` 约束体系脚本的行为单测用 node:test 内置 runner、零依赖，属约束体系自身，不在此限）；
 - **依赖新增需先报告**：发现需要新增依赖时，向开发者说明名称、用途与备选方案，获得确认后再添加；禁止擅自安装，也不得为避免确认而默默绕开或降级实现；
 - 代码注释、提交信息、PR 描述一律使用中文；
 - **文档同步义务**：技术栈、目录、命令、规则等任何使本文内容与现实不符的变更，AGENTS.md 必须随代码**同 PR 更新**，禁止留下过期描述；其他改动同步更新对应包的 README 即可。指向其他文档时只指文档本身、不枚举其章节内容（防目标文档调整后指针过期）；
@@ -95,7 +94,7 @@ AI agent **禁止主动执行任何改写 git 状态或历史的命令**，包�
 第 2 层通过 Claude Code 注册；未接入的其他工具不削弱底线（第 3、4 层兜底）：
 
 - **Claude Code**：`.claude/settings.json` 配置 `hooks.PreToolUse / PostToolUse / SessionStart / Stop`（同一套脚本）+ `permissions.ask`（git 写操作 + 需确认文件；其余文件默认放开）+ `permissions.deny`（拦截 `.env` / `.env.local` / `.env.*.local` 的读取）。
-- **需确认的文件**：`scripts/`、`.husky/`、`.claude/`、`AGENTS.md`、`.gitignore`、工具链配置（`.eslintrc*` / `eslint.config.*` / `tsconfig*.json`）——Edit/Write 与命令行写这些路径，统一由 guard-design 钩子返回 ask 弹确认（任意权限模式下生效；permissions.ask 同名条目兜底）。
+- **需确认的文件**：`scripts/**/*.mjs（不含 .test.mjs）`、`.husky/`、`AGENTS.md`、`.claude/settings*.json`——即「AI 自身的约束规则与执法层」，Edit/Write 与命令行写这些路径，统一由 pre-tool-guard 钩子返回 ask 弹确认（任意权限模式下生效；permissions.ask 同名条目兜底，仅非 acceptEdits 模式有效）。其余文件（含 `.claude/` 下其他内容、`packages/design/`、`scripts/` 下的文档与 `.test.mjs`、工具链配置）默认放开，由机器校验与提交前 diff 把关。
 
 钩子机制详见 `scripts/AGENT-HOOKS.md`。
 
@@ -103,7 +102,7 @@ AI agent **禁止主动执行任何改写 git 状态或历史的命令**，包�
 
 设计值的唯一源文件是 `packages/design/tokens/tokens.json`；整个 `packages/design/` 目录（tokens.json、SPEC、preview 等）AI 可直接修改、无需逐项确认，修改须走 `packages/design/AGENTS.md` 的规范修改流程。
 
-机制保障（细节见对应脚本头注释）：design 文件改动后 design-watch 即时校验 SPEC↔tokens 一致性与产物同步、源码写入色值字面值时即时提醒、会话开始时检测漂移；`dist/` 写入由 guard-design 硬拦；回合结束与提交时 `pnpm check:design` 硬拦（pre-commit 自动执行）。本仓禁令：
+机制保障（细节见对应脚本头注释）：design 文件改动后 design-watch 即时校验 SPEC↔tokens 一致性与产物同步、源码写入色值字面值时即时提醒、会话开始时检测漂移；`packages/web-shared/tokens/dist/`（tokens 产物区）写入由 pre-tool-guard 硬拦；回合结束与提交时 `pnpm check:design` 硬拦（pre-commit 自动执行）。本仓禁令：
 
 1. 源码中禁止写死设计值（hex、rgb/hsl 等颜色函数、CSS 颜色关键字等），一律使用 token（CSS 变量 `--campus-*` 或 TS 常量）；特例在行尾加 `// design-allow` 注释豁免；
 2. `packages/web-shared/tokens/dist/` 是产物区：只由 `pnpm build:tokens` 生成，**禁止修改**；

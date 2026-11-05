@@ -2,8 +2,9 @@
 // 与 scripts/agent/design-watch.mjs（即时报告）共用，保证两处判定口径一致。
 //
 //   checkDistSync —— tokens 产物同步：build.mjs 重建到临时目录后与 dist 逐文件 diff
-//   checkSpecTokensConsistency —— tokens.json 的色值必须能在 DESIGN-SPEC.md 找到，
-//     且 SPEC「基础色板」章节（### 级，按标题名定位，不依赖章节编号）的色值必须
+//   checkSpecTokensConsistency —— tokens.json 的色值必须已在 DESIGN-SPEC.md /
+//     DESIGN-SPEC-APP.md（App 端差异文档，存在才读）中定义，
+//     且主 SPEC「基础色板」章节（### 级，按标题名定位，不依赖章节编号）的色值必须
 //     已落地 tokens.json（双向防绕过/防遗漏）；该章节被删/改名会报错而非静默跳过
 //   findHardcodedColors + SCAN_DIRS/SCAN_EXTS —— 源码写死色值（hex / 颜色函数 /
 //     CSS 颜色关键字）扫描，check-design 全量扫文件，design-watch 只扫单次写入的
@@ -13,6 +14,12 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } 
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 
+// hex 色值统一口径（3/4/6/8 位）：tokens 收集、SPEC 定义集、写死色值扫描共用
+// 同一模式源，避免各处对「什么是色值」判定不一
+const HEX_SOURCE = String.raw`#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\b`;
+const HEX_RE = new RegExp(HEX_SOURCE, 'g');
+// 反向（基础色板→tokens）只用 6 位：色板是规范 hex 表，值本就该全量 6 位；
+// 放宽会对章节内可能出现的锚点链接（如 (#110-配色使用红线)）误报「未落地」
 const HEX6_RE = /#[0-9a-fA-F]{6}\b/g;
 
 function walk(dir, base = dir) {
@@ -63,7 +70,7 @@ export function checkDistSync(root) {
 
 function collectHexes(node, out = new Set()) {
   if (typeof node === 'string') {
-    for (const m of node.matchAll(HEX6_RE)) out.add(m[0].toUpperCase());
+    for (const m of node.matchAll(HEX_RE)) out.add(m[0].toUpperCase());
   } else if (node && typeof node === 'object') {
     for (const v of Object.values(node)) collectHexes(v, out);
   }
@@ -74,16 +81,29 @@ function collectHexes(node, out = new Set()) {
 export function checkSpecTokensConsistency(root) {
   const tokensPath = join(root, 'packages', 'design', 'tokens', 'tokens.json');
   const specPath = join(root, 'packages', 'design', 'docs', 'DESIGN-SPEC.md');
+  const specAppPath = join(root, 'packages', 'design', 'docs', 'DESIGN-SPEC-APP.md');
   if (!existsSync(tokensPath) || !existsSync(specPath)) return null;
 
   const tokens = JSON.parse(readFileSync(tokensPath, 'utf8'));
-  const spec = readFileSync(specPath, 'utf8').toUpperCase();
+  // APP 端差异文档同属规范出处（存在才拼入），其定义的色值同样合法
+  const spec = (
+    readFileSync(specPath, 'utf8') +
+    (existsSync(specAppPath) ? '\n' + readFileSync(specAppPath, 'utf8') : '')
+  ).toUpperCase();
   const tokenHexes = collectHexes(tokens.color ?? {});
 
-  // 正向：tokens.json 里每个色值都必须能在 SPEC 找到（不允许绕过 SPEC 定义颜色）
+  // SPEC 定义的色值全集，精确成员匹配而非子串包含
+  // （子串语义会让 tokens 的 #FFFFFF 借 SPEC 里的 #FFFFFFFF 蒙混过关）
+  const specHexes = new Set([...spec.matchAll(HEX_RE)].map((m) => m[0].toUpperCase()));
+
+  // 正向：tokens.json 里每个色值都必须已在 SPEC 定义（不允许绕过 SPEC 定义颜色）
   const errors = [...tokenHexes]
-    .filter((h) => !spec.includes(h))
-    .map((h) => `    tokens.json 的 ${h} 未在 DESIGN-SPEC.md 中定义（禁止绕过 SPEC 定义颜色）`);
+    .filter((h) => !specHexes.has(h))
+    .map(
+      (h) =>
+        `    tokens.json 的 ${h} 未在 DESIGN-SPEC.md / DESIGN-SPEC-APP.md 中定义` +
+        '（禁止绕过 SPEC 定义颜色）',
+    );
 
   // 反向：SPEC「基础色板」章节的色值必须已落地 tokens.json（改了 SPEC 不许漏改 tokens）。
   // 按章节标题定位（### 级、标题含「基础色板」），不依赖章节编号，编号调整不影响本检查；
@@ -114,7 +134,10 @@ export const SCAN_DIRS = [
   'sites/web/src',
   'sites/admin/src',
 ];
-export const SCAN_EXTS = new Set(['.ts', '.tsx', '.css']);
+// 新增样式文件类型时同步 agent/mark-edit.mjs 的 FLAG_EXTS（Stop 门禁触发范围）；
+// check-structure.mjs（同目录）会机器校验 FLAG_EXTS ⊇ SCAN_EXTS，漏改会在 pre-commit 拦截。
+// 色值模式（hex / 颜色函数 / 颜色关键字）语法无关，less/scss 等预处理器文件无需改判定逻辑
+export const SCAN_EXTS = new Set(['.ts', '.tsx', '.css', '.less', '.scss', '.sass']);
 
 // CSS 命名颜色（不含 transparent / currentColor——它们是合法的"无色/继承"用法）。
 // 仅在颜色属性上下文中匹配（属性名 + : 或 =），避免误伤 token 属性访问
@@ -159,8 +182,9 @@ const NAMED_COLOR_SHORTHAND_RE = new RegExp(
 );
 
 const HARDCODED_PATTERNS = [
-  { re: /#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\b/, label: 'hex 色值' },
-  { re: /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(/, label: '颜色函数' },
+  { re: new RegExp(HEX_SOURCE), label: 'hex 色值' },
+  // CSS 大小写不敏感：RGB()/HSL() 等大写写法同样算写死色值
+  { re: /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(/i, label: '颜色函数' },
   { re: NAMED_COLOR_DIRECT_RE, label: 'CSS 颜色关键字' },
   { re: NAMED_COLOR_SHORTHAND_RE, label: 'CSS 颜色关键字' },
 ];
