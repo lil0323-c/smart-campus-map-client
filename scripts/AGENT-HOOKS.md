@@ -11,8 +11,18 @@
 | `mark-edit.mjs` | PostToolUse | 编辑后按会话打「本回合有改动」标记（Stop 门禁触发信号） |
 | `design-watch.mjs` | PostToolUse / SessionStart | design 一致性即时校验与漂移报告、写死色值即时提醒 |
 | `check-after-edit.mjs` | Stop | 回合结束验证门禁（已拦过一轮仍失败时降级警告，防死循环） |
+| `notify-task-completed.mjs` | TaskCompleted | 任务完成时弹系统通知（node-notifier 跨平台；只通知，不参与判定） |
 
 > 各脚本的具体规则、触发范围、输出语义以**文件头注释**为准（改规则时同步头注释，同一次提交）。
+
+### 通知型钩子（TaskCompleted）与判定型钩子的协议差异
+
+判定型钩子（PreToolUse 等）通过 stdout 的 `hookSpecificOutput` JSON 与宿主双向通信；通知型钩子**只做副作用、不做判定**，协议要求不同：
+
+- **stdout 是自由文本**，宿主不解析 JSON，可打印诊断信息（本脚本打印解析出的 `subject`，便于确认取值来源）；
+- **必须 exit 0**：TaskCompleted 钩子 exit 2 会阻止任务被标记完成，因此脚本全程兜底 try/catch，通知失败只写 stderr，绝不阻塞钩子流程；
+- **stdin payload**：含 `task_subject` / `task_description` 等字段，不同任务来源（主会话任务 / 子 agent / 后台任务）结构可能不同，`extractTaskInfo` 对 subject 与 description 分别多级取值；通知正文为「subject 已完成」+ 描述一行（描述缺失或与 subject 重复时省略）；
+- **跨平台链路**：macOS 优先 brew 原生 terminal-notifier（node-notifier 自带二进制为 Intel 版，无 Rosetta 的 M 系机器不可跑），失败兜底 osascript（系统自带，零安装）；Windows 用 node-notifier 自带 SnoreToast；Linux 用系统 notify-send。依赖 `node-notifier` 为根 devDependency，`pnpm install` 自动获得。
 
 ## 2. 钩子协议（钩子如何与 Claude Code 通信）
 

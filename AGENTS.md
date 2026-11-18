@@ -83,7 +83,7 @@ AI agent **禁止主动执行任何改写 git 状态或历史的命令**，包�
 | 层 | 机制 | 时机 | 管什么 |
 | --- | --- | --- | --- |
 | 1 约定 | AGENTS.md（本文档，跨 agent 工具通用） | AI/人阅读时 | 软约束：规则、流程、被拦后的动作 |
-| 2 提效 | 钩子脚本 `scripts/agent/`（PreToolUse / PostToolUse / SessionStart / Stop 四处挂载，注册见「Agent 工具接入」，职责见 AGENT-HOOKS.md） | AI 写文件/执行命令/会话开始/回合结束瞬间 | 文件修改默认放开；例外：弹确认（清单见「Agent 工具接入」）、硬拦（产物区禁写、钩子绕过与高危 rm -rf）、即时报告（只报告不自动修复）、回合门禁（检查项见 scripts/README.md） |
+| 2 提效 | 钩子脚本 `scripts/agent/`（PreToolUse / PostToolUse / SessionStart / Stop / TaskCompleted 五处挂载，注册见「Agent 工具接入」，职责见 AGENT-HOOKS.md） | AI 写文件/执行命令/会话开始/回合结束/任务完成瞬间 | 文件修改默认放开；例外：弹确认（清单见「Agent 工具接入」）、硬拦（产物区禁写、钩子绕过与高危 rm -rf）、即时报告（只报告不自动修复）、回合门禁（检查项见 scripts/README.md）；TaskCompleted 仅做系统通知，不参与判定 |
 | 3 提交 | husky（`.husky/`） | commit / push 时 | 本地闸门，工具无关（检查链见 HUSKY-HOOKS.md） |
 | 4 合入 | git 仓库平台保护分支（多人协作时再启用 CI） | PR 合入时 | 终极闸门：master/main 禁止直推、仅管理员可合并；CI 重跑同一套检查，堵住 `--no-verify` 等本地绕过 |
 
@@ -93,7 +93,7 @@ AI agent **禁止主动执行任何改写 git 状态或历史的命令**，包�
 
 第 2 层通过 Claude Code 注册；未接入的其他工具不削弱底线（第 3、4 层兜底）：
 
-- **Claude Code**：`.claude/settings.json` 配置 `hooks.PreToolUse / PostToolUse / SessionStart / Stop`（同一套脚本）+ `permissions.ask`（git 写操作 + 需确认文件；其余文件默认放开）+ `permissions.deny`（拦截 `.env` / `.env.local` / `.env.*.local` 的读取）。
+- **Claude Code**：`.claude/settings.json` 配置 `hooks.PreToolUse / PostToolUse / SessionStart / Stop / TaskCompleted`（前四处为同一套约束脚本，TaskCompleted 为任务完成系统通知脚本 `notify-task-completed.mjs`）+ `permissions.ask`（git 写操作 + 需确认文件；其余文件默认放开）+ `permissions.deny`（拦截 `.env` / `.env.local` / `.env.*.local` 的读取）。
 - **需确认的文件**：`scripts/**/*.mjs（不含 .test.mjs）`、`.husky/`、`AGENTS.md`、`.claude/settings*.json`——即「AI 自身的约束规则与执法层」，Edit/Write 与命令行写这些路径，统一由 pre-tool-guard 钩子返回 ask 弹确认（任意权限模式下生效；permissions.ask 同名条目兜底，仅非 acceptEdits 模式有效）。其余文件（含 `.claude/` 下其他内容、`packages/design/`、`scripts/` 下的文档与 `.test.mjs`、工具链配置）默认放开，由机器校验与提交前 diff 把关。
 
 钩子机制详见 `scripts/AGENT-HOOKS.md`。
