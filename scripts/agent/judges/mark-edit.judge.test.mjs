@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// mark-edit.mjs 的行为单测：shouldMark 的门禁触发集合映射、flag 路径约定
-// （路径经 session-flag.mjs 与 check-after-edit 共享，两侧天然一致）+ 协议层。
+// mark-edit 的行为单测：judge 的 shouldMark / decideMark（门禁触发集合映射、项目内外判定）、
+// flag 路径约定（路径经 session-flag.mjs 与 check-after-edit 共享，两侧天然一致）
+// + claude adapter 协议层。
 // 运行：pnpm test:hooks（pre-commit 在约束体系文件变更时自动执行）
 import { spawnSync } from 'node:child_process';
 import { existsSync, rmSync } from 'node:fs';
@@ -9,10 +10,11 @@ import assert from 'node:assert/strict';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { shouldMark } from './mark-edit.mjs';
-import { flagPath } from './session-flag.mjs';
+import { shouldMark, decideMark } from './mark-edit.judge.mjs';
+import { flagPath } from '../session-flag.mjs';
 
-const HOOK = join(dirname(fileURLToPath(import.meta.url)), 'mark-edit.mjs');
+const CWD = '/repo';
+const ADAPTER = join(dirname(fileURLToPath(import.meta.url)), '../claude/mark-edit.mjs');
 
 test('shouldMark：代码 / json / 样式文件触发门禁标记', () => {
   for (const f of [
@@ -32,6 +34,17 @@ test('shouldMark：无门禁对应的类型不触发（含大小写归一）', (
   assert.equal(shouldMark('A.JSON'), true, '扩展名大小写不敏感');
 });
 
+test('decideMark：项目内触发类型 → mark，其余 → skip', () => {
+  assert.equal(decideMark({ input: { file_path: 'sites/web/src/a.css' }, cwd: CWD }).action, 'mark');
+  assert.equal(decideMark({ input: { file_path: `${CWD}/sites/web/src/a.ts` }, cwd: CWD }).action, 'mark');
+  assert.equal(decideMark({ input: { file_path: 'AGENTS.md' }, cwd: CWD }).action, 'skip');
+  assert.equal(decideMark({ input: { file_path: '/tmp/job-workspace/draft.json' }, cwd: CWD }).action, 'skip');
+  assert.equal(decideMark({ input: {}, cwd: CWD }).action, 'skip');
+  assert.equal(decideMark({ input: undefined, cwd: CWD }).action, 'skip');
+  // input.path 别名同样识别
+  assert.equal(decideMark({ input: { path: 'sites/web/src/a.css' }, cwd: CWD }).action, 'mark');
+});
+
 test('flagPath：按 session_id 隔离，文件名非法字符清洗', () => {
   assert.notEqual(flagPath('sess-a'), flagPath('sess-b'));
   assert.ok(flagPath('sess-a').endsWith('campus-edited-sess-a.flag'));
@@ -39,10 +52,10 @@ test('flagPath：按 session_id 隔离，文件名非法字符清洗', () => {
   assert.ok(flagPath(undefined).endsWith('campus-edited-unknown.flag'));
 });
 
-// —— 协议层（子进程）——
+// —— 协议层（子进程，claude adapter）——
 
 function runHook(payload, sessionId) {
-  return spawnSync('node', [HOOK], {
+  return spawnSync('node', [ADAPTER], {
     input: JSON.stringify({ session_id: sessionId, cwd: '/repo', ...payload }),
     encoding: 'utf8',
   });

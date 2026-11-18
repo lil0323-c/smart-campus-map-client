@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// notify-task-completed.mjs 的行为单测：extractTaskInfo 多级取值、buildMessage 组装
-// （描述省略 / 截断）+ 协议层（exit 0、stdout 诊断、DISABLE 开关不发真实通知）。
+// notify-task-completed 的行为单测：judge 的 extractTaskInfo 多级取值、buildMessage 组装
+// （描述省略 / 截断）+ claude adapter 协议层（exit 0、stdout 诊断、DISABLE 开关不发真实通知）。
 // 运行：pnpm test:hooks（pre-commit 在约束体系文件变更时自动执行）
 import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
@@ -8,9 +8,9 @@ import assert from 'node:assert/strict';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { extractTaskInfo, buildMessage } from './notify-task-completed.mjs';
+import { extractTaskInfo, buildMessage } from './notify-task-completed.judge.mjs';
 
-const HOOK = join(dirname(fileURLToPath(import.meta.url)), 'notify-task-completed.mjs');
+const ADAPTER = join(dirname(fileURLToPath(import.meta.url)), '../claude/notify-task-completed.mjs');
 
 // —— extractTaskInfo：多级取值 ——
 
@@ -67,10 +67,10 @@ test('buildMessage：超长截断（subject 80 / 描述 120）', () => {
   assert.equal(line2.length, 120);
 });
 
-// —— 协议层（子进程，DISABLE 开关避免真实通知） ——
+// —— 协议层（子进程，claude adapter；DISABLE 开关避免真实通知） ——
 
 function runHook(stdin) {
-  return spawnSync('node', [HOOK], {
+  return spawnSync('node', [ADAPTER], {
     input: stdin,
     encoding: 'utf8',
     env: { ...process.env, NOTIFY_TASK_COMPLETED_DISABLE: '1' },

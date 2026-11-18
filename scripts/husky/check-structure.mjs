@@ -7,10 +7,10 @@
 // 连线检查：.claude/settings.json 的 hooks、.husky/ 钩子、package.json scripts、
 //   permissions.ask 中引用的脚本路径与目录前缀必须存在（glob 模式跳过）；
 //   抽取结果为空视为解析失效（反空转：检查器不得什么都看不到还亮绿灯）
-// 集合一致性：agent/mark-edit.mjs 的 FLAG_EXTS（Stop 门禁触发范围）必须覆盖
+// 集合一致性：agent/judges/mark-edit.judge.mjs 的 FLAG_EXTS（Stop 门禁触发范围）必须覆盖
 //   husky/design-consistency.mjs 的 SCAN_EXTS（写死色值扫描范围）与根 lint 命令的
 //   --ext 列表（lint 覆盖的代码类型），漏了会出现「该类文件改动整体跳过回合门禁」的空洞；
-//   根 lint --ext、lint-staged glob 还必须与 agent/format-edit.mjs 的 ESLINT_EXTS
+//   根 lint --ext、lint-staged glob 还必须与 agent/judges/format-edit.judge.mjs 的 ESLINT_EXTS
 //   相等（「哪些类型要 eslint 排版」三处同源，漂移会让 layout 问题拖到门禁才暴露）
 // 文档↔现实一致性（人工登记的文档，曾真实漂移过）：
 //   .claude/settings.json hooks 注册的每个 agent 钩子必须出现在 AGENT-HOOKS.md 总览表；
@@ -23,8 +23,8 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { ESLINT_EXTS } from '../agent/format-edit.mjs';
-import { FLAG_EXTS } from '../agent/mark-edit.mjs';
+import { ESLINT_EXTS } from '../agent/judges/format-edit.judge.mjs';
+import { FLAG_EXTS } from '../agent/judges/mark-edit.judge.mjs';
 import { SCAN_EXTS } from './design-consistency.mjs';
 
 const STAGED_GLOB_RE = /^\*\.(?:\{([^}]+)\}|(\w+))$/;
@@ -49,14 +49,14 @@ export function diffExts(base, actual) {
   };
 }
 
-// 「哪些类型要 eslint 排版」三处同源：format-edit.mjs 的 ESLINT_EXTS 是唯一基准，
+// 「哪些类型要 eslint 排版」三处同源：format-edit.judge.mjs 的 ESLINT_EXTS 是唯一基准，
 // 根 lint --ext 与 lint-staged glob 必须与之相等（不等 → 排版自动化打折扣，
 // layout 问题拖到 lint 门禁才暴露）
 function assertSameExts(problems, label, actualSet) {
   const { missing, extra } = diffExts(ESLINT_EXTS, actualSet);
   if (missing.length || extra.length) {
     problems.push(
-      `package.json ${label} 与 agent/format-edit.mjs 的 ESLINT_EXTS 不一致` +
+      `package.json ${label} 与 agent/judges/format-edit.judge.mjs 的 ESLINT_EXTS 不一致` +
         `（缺少: ${missing.join(' ') || '无'}；多出: ${extra.join(' ') || '无'}）`,
     );
   }
@@ -148,7 +148,7 @@ if (isMain) {
   for (const group of Object.values(claudeCfg.hooks ?? {})) {
     for (const h of group ?? []) {
       for (const hk of h.hooks ?? []) {
-        const m = /^node (scripts\/agent\/[\w.-]+\.mjs)/.exec(hk.command ?? '');
+        const m = /^node (scripts\/agent\/[\w./-]+\.mjs)/.exec(hk.command ?? '');
         if (m) agentHookFiles.add(basename(m[1]));
       }
     }
@@ -161,7 +161,7 @@ if (isMain) {
 
   // 文档↔现实一致性②：scripts/ 每个非 .test.mjs 的 .mjs 在 scripts/README.md 索引有行
   const scriptsReadme = readFileSync(join(root, 'scripts', 'README.md'), 'utf8');
-  const scriptFiles = ['', 'agent', 'husky'].flatMap((sub) =>
+  const scriptFiles = ['', 'agent', 'agent/claude', 'agent/judges', 'husky'].flatMap((sub) =>
     readdirSync(join(root, 'scripts', sub), { withFileTypes: true })
       .filter((d) => d.isFile() && d.name.endsWith('.mjs') && !d.name.endsWith('.test.mjs'))
       .map((d) => join(sub, d.name)),
@@ -195,7 +195,7 @@ if (isMain) {
   for (const ext of SCAN_EXTS) {
     if (!FLAG_EXTS.has(ext)) {
       problems.push(
-        `agent/mark-edit.mjs 的 FLAG_EXTS 缺少 ${ext}` +
+        `agent/judges/mark-edit.judge.mjs 的 FLAG_EXTS 缺少 ${ext}` +
           '（design-consistency.mjs 的 SCAN_EXTS 已覆盖，该类文件的改动会跳过回合门禁）',
       );
     }
@@ -207,7 +207,7 @@ if (isMain) {
   for (const ext of lintExts) {
     if (!FLAG_EXTS.has(ext)) {
       problems.push(
-        `agent/mark-edit.mjs 的 FLAG_EXTS 缺少 ${ext}` +
+        `agent/judges/mark-edit.judge.mjs 的 FLAG_EXTS 缺少 ${ext}` +
           '（package.json lint --ext 已覆盖，该类文件的改动会跳过回合门禁）',
       );
     }

@@ -66,7 +66,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node scripts/agent/pre-tool-guard.mjs",
+            "command": "node scripts/agent/claude/pre-tool-guard.mjs",
             "timeout": 5
           }
         ]
@@ -78,17 +78,17 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node scripts/agent/format-edit.mjs",
+            "command": "node scripts/agent/claude/format-edit.mjs",
             "timeout": 10
           },
           {
             "type": "command",
-            "command": "node scripts/agent/mark-edit.mjs",
+            "command": "node scripts/agent/claude/mark-edit.mjs",
             "timeout": 5
           },
           {
             "type": "command",
-            "command": "node scripts/agent/design-watch.mjs",
+            "command": "node scripts/agent/claude/design-watch.mjs",
             "timeout": 15
           }
         ]
@@ -99,7 +99,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node scripts/agent/design-watch.mjs --drift",
+            "command": "node scripts/agent/claude/design-watch.mjs --drift",
             "timeout": 15
           }
         ]
@@ -110,7 +110,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node scripts/agent/check-after-edit.mjs",
+            "command": "node scripts/agent/claude/check-after-edit.mjs",
             "timeout": 60
           }
         ]
@@ -121,7 +121,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node scripts/agent/notify-task-completed.mjs",
+            "command": "node scripts/agent/claude/notify-task-completed.mjs",
             "timeout": 10
           }
         ]

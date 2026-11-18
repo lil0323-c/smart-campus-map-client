@@ -38,7 +38,7 @@ if (isMain) {
   const root = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
 
   const describe = JSON.parse(
-    execFileSync('node', [join(root, 'scripts/agent/pre-tool-guard.mjs'), '--describe'], {
+    execFileSync('node', [join(root, 'scripts/agent/claude/pre-tool-guard.mjs'), '--describe'], {
       encoding: 'utf8',
     }),
   );
@@ -66,7 +66,7 @@ if (isMain) {
   if (problems.length) {
     console.error(`\n✗ check:confirm-set 未通过（${problems.length} 项）：\n`);
     for (const p of problems) console.error(`  ${p}`);
-    console.error('\n确认集以 scripts/agent/pre-tool-guard.mjs 的 CONFIRM_PATHS 为准，三处须同一次变更同步。\n');
+    console.error('\n确认集以 scripts/agent/judges/pre-tool-guard.judge.mjs 的 CONFIRM_PATHS 为准，三处须同一次变更同步。\n');
     process.exit(1);
   }
   console.log(`✓ check:confirm-set 通过（确认集 ${globs.length} 项，钩子 / ask / AGENTS.md 三处一致）`);

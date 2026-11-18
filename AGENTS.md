@@ -83,7 +83,7 @@ AI agent **禁止主动执行任何改写 git 状态或历史的命令**，包�
 | 层 | 机制 | 时机 | 管什么 |
 | --- | --- | --- | --- |
 | 1 约定 | AGENTS.md（本文档，跨 agent 工具通用） | AI/人阅读时 | 软约束：规则、流程、被拦后的动作 |
-| 2 提效 | 钩子脚本 `scripts/agent/`（PreToolUse / PostToolUse / SessionStart / Stop / TaskCompleted 五处挂载，注册见「Agent 工具接入」，职责见 AGENT-HOOKS.md） | AI 写文件/执行命令/会话开始/回合结束/任务完成瞬间 | 文件修改默认放开；例外：弹确认（清单见「Agent 工具接入」）、硬拦（产物区禁写、钩子绕过与高危 rm -rf）、即时报告（只报告不自动修复）、回合门禁（检查项见 scripts/README.md）；TaskCompleted 仅做系统通知，不参与判定 |
+| 2 提效 | 钩子脚本 `scripts/agent/`（两层：`judges/` 纯判定 + `claude/` 协议适配；PreToolUse / PostToolUse / SessionStart / Stop / TaskCompleted 五处挂载，注册见「Agent 工具接入」，职责见 AGENT-HOOKS.md） | AI 写文件/执行命令/会话开始/回合结束/任务完成瞬间 | 文件修改默认放开；例外：弹确认（清单见「Agent 工具接入」）、硬拦（产物区禁写、钩子绕过与高危 rm -rf）、即时报告（只报告不自动修复）、回合门禁（检查项见 scripts/README.md）；TaskCompleted 仅做系统通知，不参与判定 |
 | 3 提交 | husky（`.husky/`） | commit / push 时 | 本地闸门，工具无关（检查链见 HUSKY-HOOKS.md） |
 | 4 合入 | git 仓库平台保护分支（多人协作时再启用 CI） | PR 合入时 | 终极闸门：master/main 禁止直推、仅管理员可合并；CI 重跑同一套检查，堵住 `--no-verify` 等本地绕过 |
 
