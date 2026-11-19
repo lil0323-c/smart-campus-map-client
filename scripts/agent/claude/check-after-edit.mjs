@@ -1,26 +1,16 @@
 #!/usr/bin/env node
-// Stop 门禁：本回合有代码改动时，回合结束前必须通过 lint / typecheck / check:design。
-// flag 由 mark-edit 按会话写入（路径约定见 ./session-flag.mjs），本脚本只消费本会话的 flag。
+// Stop 门禁（Claude Code adapter）：本回合有代码改动时，回合结束前必须通过 lint /
+// typecheck / check:design。flag 由 mark-edit 按会话写入（路径约定见 ../session-flag.mjs）。
 // 防死循环：stop_hook_active=true 表示上轮已拦截过、模型修过仍没过——本轮检查照跑
-// （过了照常删 flag 放行），但失败只警告不再拦，避免修不动的存量问题把会话拖进
-// 「拦 → 修 → 再拦」循环。
-// 结构：判定逻辑（decide）为纯函数供单测；进程协议适配层仅直接执行时激活。
+// （过了照常删 flag 放行），但失败只警告不再拦。
+// 判定逻辑在 ../judges/check-after-edit.judge.mjs（纯函数）；本层负责 stdin 接线、
+// flag 读写、门禁命令执行与协议输出。
 import { execFileSync } from 'node:child_process';
 import { existsSync, rmSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-import { flagPath } from './session-flag.mjs';
-
-const checks = [['pnpm', ['lint']], ['pnpm', ['typecheck']], ['pnpm', ['check:design']]];
-
-// 判定本回合要不要跑门禁、以什么语义跑：
-//   skip    —— 无 flag：本回合没有代码改动，秒退
-//   enforce —— 首次触发 Stop：检查失败则 exit 2 拦截（强制修复后再停）
-//   warn    —— stop_hook_active（上轮已拦过仍没过）：检查照跑，失败只警告不拦截
-export function decide({ flagExists, stopHookActive }) {
-  if (!flagExists) return 'skip';
-  return stopHookActive ? 'warn' : 'enforce';
-}
+import { flagPath } from '../session-flag.mjs';
+import { CHECKS, decide } from '../judges/check-after-edit.judge.mjs';
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) {
@@ -36,7 +26,7 @@ if (isMain) {
       });
       if (mode === 'skip') return;
 
-      for (const [cmd, args] of checks) {
+      for (const [cmd, args] of CHECKS) {
         try {
           execFileSync(cmd, args, {
             encoding: 'utf8',
