@@ -2,9 +2,9 @@
 
 本文面向 **smart-campus-map-client** monorepo 的 sites/web、sites/admin 应用开发者，介绍如何在前端消费 packages/design 产出的 design token。
 
-## @smart-campus-map/tokens
+## @smart-campus-map/web-tokens
 
-`@smart-campus-map/tokens` 包（`packages/web-shared/tokens/`）的构建脚本是薄封装，实际调用 `packages/design/tokens/build.mjs --web-out <tokens包dist>`：
+`@smart-campus-map/web-tokens` 包（`packages/web-shared/tokens/`）的构建脚本是薄封装，实际调用 `packages/design/tokens/build.mjs --web-out <tokens包dist>`：
 
 ```bash
 pnpm build:tokens   # 仓库根命令：从 packages/design 的 tokens.json 生成 tokens/dist/
@@ -17,7 +17,7 @@ token 包有三个消费层次，按需取用。
 在应用入口引入一次：
 
 ```ts
-import '@smart-campus-map/tokens/tokens.css';
+import '@smart-campus-map/web-tokens/tokens.css';
 ```
 
 所有变量挂在 `:root` 上，命名规律为 `--campus-<类别>-<名称>`，共 100+ 个。类别包括 `color`、`spacing`、`font-size`、`line-height`、`radius`、`shadow`、`control-height`、`motion-duration`、`z`、`breakpoint`、`modal-width`、`drawer-width`。颜色另有三态后缀（`-hover` / `-bg`）和 20% 透明度变体（`-a20`）。
@@ -42,7 +42,7 @@ import '@smart-campus-map/tokens/tokens.css';
 ```tsx
 import { ConfigProvider } from 'antd';
 import zhCN from 'antd/locale/zh_CN';
-import { campusTheme } from '@smart-campus-map/tokens/theme';
+import { campusTheme } from '@smart-campus-map/web-tokens/theme';
 
 <ConfigProvider theme={campusTheme} locale={zhCN}>
   <App />
@@ -57,7 +57,7 @@ import { campusTheme } from '@smart-campus-map/tokens/theme';
 从包根导入常量对象（`colors` / `spacing` / `font` / `radius` / `shadow` / `controlHeight` / `motion` / `zIndex` / `breakpoint` / `modalWidth` / `drawerWidth`），用于 CSS 管不着的 JS 逻辑——典型场景是 Leaflet 地图的 marker 配色与热力图 gradient 色带：
 
 ```ts
-import { colors } from '@smart-campus-map/tokens';
+import { colors } from '@smart-campus-map/web-tokens';
 
 // Leaflet 分类 marker 颜色
 const markerColor = colors.category.landscape.default; // '#3FA692'

@@ -8,6 +8,6 @@
 
 ## 技术要点
 
-- React 19 + antd v6 + Vite，主题由 `@smart-campus-map/tokens` 的 `campusTheme` 驱动；
-- 通用基础组件与两端共享组件统一由 `@smart-campus-map/components` 承载（antd 二次封装在其 `src/base/`），本应用只负责页面组装与数据获取；
+- React 19 + antd v6 + Vite，主题由 `@smart-campus-map/web-tokens` 的 `campusTheme` 驱动；
+- 通用基础组件统一由 `@smart-campus-map/web-ui` 承载（antd 二次封装与主题注入），本应用只负责页面组装与数据获取；两端通用业务组件未来归 `@smart-campus-map/web-components`；
 - 环境配置见 `.env.development` / `.env.production`，通过 `VITE_USE_MOCK` 切换本地 mock 与真实后端。

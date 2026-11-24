@@ -1,5 +1,5 @@
 {
-  "name": "@smart-campus-map/tokens",
+  "name": "@smart-campus-map/web-tokens",
   "version": "1.0.0",
   "private": true,
   "type": "module",

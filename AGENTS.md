@@ -16,8 +16,8 @@
 
 | 代码类型 | 去向 |
 | --- | --- |
-| 通用基础组件（无业务语义，有封装价值） | `packages/web-shared/components/src/base/` |
-| sites 下 web 和 admin 通用的共享组件 | `packages/web-shared/components/src/business/` |
+| 通用基础组件（无业务语义，有封装价值） | `packages/web-shared/ui/`（`@smart-campus-map/web-ui`） |
+| sites 下 web 和 admin 通用的业务组件 | `packages/web-shared/components/`（`@smart-campus-map/web-components`，首个业务组件出现时再建包） |
 | 只在单个应用使用的组件/逻辑 | 该应用的 `src/` 内 |
 | 设计值（颜色/间距等） | `packages/design/`（规范修改流程见其 AGENTS.md） |
 | 移动端代码 | `apps/`（Flutter/原生端），当前勿写入 |

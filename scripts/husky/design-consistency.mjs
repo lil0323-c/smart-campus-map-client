@@ -130,7 +130,7 @@ export function checkSpecTokensConsistency(root) {
 // ---------- 写死设计值扫描 ----------
 // check-design 全量扫文件、design-watch 只扫单次写入内容，判定逻辑统一走这里
 export const SCAN_DIRS = [
-  'packages/web-shared/components/src',
+  'packages/web-shared/ui/src',
   'sites/web/src',
   'sites/admin/src',
 ];

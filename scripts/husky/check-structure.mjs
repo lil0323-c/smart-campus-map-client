@@ -11,7 +11,8 @@
 //   husky/design-consistency.mjs 的 SCAN_EXTS（写死色值扫描范围）与根 lint 命令的
 //   --ext 列表（lint 覆盖的代码类型），漏了会出现「该类文件改动整体跳过回合门禁」的空洞；
 //   根 lint --ext、lint-staged glob 还必须与 agent/judges/format-edit.judge.mjs 的 ESLINT_EXTS
-//   相等（「哪些类型要 eslint 排版」三处同源，漂移会让 layout 问题拖到门禁才暴露）
+//   相等（「哪些类型要 eslint 排版」三处同源，漂移会让 layout 问题拖到门禁才暴露）；
+//   SCAN_DIRS 中每个扫描目录必须真实存在（包迁移/改名后指向消失目录会让色值扫描静默漏区）
 // 文档↔现实一致性（人工登记的文档，曾真实漂移过）：
 //   .claude/settings.json hooks 注册的每个 agent 钩子必须出现在 AGENT-HOOKS.md 总览表；
 //   scripts/ 下每个非 .test.mjs 的 .mjs 必须出现在 scripts/README.md 索引
@@ -25,7 +26,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { ESLINT_EXTS } from '../agent/judges/format-edit.judge.mjs';
 import { FLAG_EXTS } from '../agent/judges/mark-edit.judge.mjs';
-import { SCAN_EXTS } from './design-consistency.mjs';
+import { SCAN_DIRS, SCAN_EXTS } from './design-consistency.mjs';
 
 const STAGED_GLOB_RE = /^\*\.(?:\{([^}]+)\}|(\w+))$/;
 
@@ -95,6 +96,13 @@ if (isMain) {
     }
     if (!readme.includes(`sites/${dir}/`)) {
       problems.push(`sites/${dir}：README.md「项目组成」缺少该模块行`);
+    }
+  }
+
+  // SCAN_DIRS 中的每个扫描目录必须存在：包迁移/改名后指向消失目录会让色值扫描静默漏区
+  for (const d of SCAN_DIRS) {
+    if (!existsSync(join(root, d))) {
+      problems.push(`design-consistency.mjs 的 SCAN_DIRS 指向不存在的目录：${d}（色值扫描会静默漏掉该区）`);
     }
   }
 
