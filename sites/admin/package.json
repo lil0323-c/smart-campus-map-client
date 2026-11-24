@@ -11,8 +11,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@smart-campus-map/components": "workspace:*",
-    "@smart-campus-map/tokens": "workspace:*",
+    "@smart-campus-map/web-ui": "workspace:*",
+    "@smart-campus-map/web-tokens": "workspace:*",
     "antd": "^6.6.5",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"

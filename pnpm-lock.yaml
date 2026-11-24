@@ -197,9 +197,11 @@ importers:
         specifier: ~5.6.3
         version: 5.6.3
 
-  packages/web-shared/components:
+  packages/web-shared/tokens: {}
+
+  packages/web-shared/ui:
     dependencies:
-      '@smart-campus-map/tokens':
+      '@smart-campus-map/web-tokens':
         specifier: workspace:*
         version: link:../tokens
     devDependencies:
@@ -222,16 +224,14 @@ importers:
         specifier: ~5.6.3
         version: 5.6.3
 
-  packages/web-shared/tokens: {}
-
   sites/admin:
     dependencies:
-      '@smart-campus-map/components':
-        specifier: workspace:*
-        version: link:../../packages/web-shared/components
-      '@smart-campus-map/tokens':
+      '@smart-campus-map/web-tokens':
         specifier: workspace:*
         version: link:../../packages/web-shared/tokens
+      '@smart-campus-map/web-ui':
+        specifier: workspace:*
+        version: link:../../packages/web-shared/ui
       antd:
         specifier: ^6.6.5
         version: 6.6.8(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -260,12 +260,12 @@ importers:
 
   sites/web:
     dependencies:
-      '@smart-campus-map/components':
-        specifier: workspace:*
-        version: link:../../packages/web-shared/components
-      '@smart-campus-map/tokens':
+      '@smart-campus-map/web-tokens':
         specifier: workspace:*
         version: link:../../packages/web-shared/tokens
+      '@smart-campus-map/web-ui':
+        specifier: workspace:*
+        version: link:../../packages/web-shared/ui
       antd:
         specifier: ^6.6.5
         version: 6.6.8(react-dom@19.3.1(react@19.3.1))(react@19.3.1)

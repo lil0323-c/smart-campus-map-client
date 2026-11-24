@@ -29,7 +29,7 @@ node tokens/build.mjs --dart-out <file>      # Dart 产物输出到指定文件
 
 | 端 | 文档 | 说明 |
 | --- | --- | --- |
-| Web（sites/web、sites/admin） | [README-WEB.md](./README-WEB.md) | `@smart-campus-map/tokens` 三层消费（CSS 变量 / campusTheme / TS 常量） |
+| Web（sites/web、sites/admin） | [README-WEB.md](./README-WEB.md) | `@smart-campus-map/web-tokens` 三层消费（CSS 变量 / campusTheme / TS 常量） |
 | Flutter（apps/flutter，待建立） | [README-FLUTTER.md](./README-FLUTTER.md) | `app_tokens.dart` 的取用方式与 Dart 使用示例 |
 
 设计规范的背景与数值定义见 [docs/](./docs/)（DESIGN-SPEC 等）。
@@ -44,5 +44,5 @@ node tokens/build.mjs --dart-out <file>      # Dart 产物输出到指定文件
 
 token 键的删改属破坏性变更（记录与知会义务见 [AGENTS.md](./AGENTS.md)「文档维护约定」），各端同步升级时的检查项：
 
-- Web 端：检查 `tokens.css` 变量名、`@smart-campus-map/tokens` 导出的常量结构是否被组件包（components）/应用引用；
+- Web 端：检查 `tokens.css` 变量名、`@smart-campus-map/web-tokens` 导出的常量结构是否被组件包（components）/应用引用；
 - Flutter 端：检查 Dart 类字段名是否被业务代码引用（删字段是编译错误，改色值是无感变化，需人工评估）。

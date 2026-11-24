@@ -23,18 +23,6 @@ module.exports = {
       // CLI 脚本以 console 为正常输出手段
       files: ['scripts/**/*.mjs'],
       rules: { 'no-console': 'off' }
-    },
-    {
-      // base/ 为无业务封装层，禁止反向依赖 business/（AGENTS.md「包归属规则」）
-      files: ['packages/web-shared/components/src/base/**/*.{ts,tsx}'],
-      rules: {
-        'no-restricted-imports': ['error', {
-          patterns: [{
-            group: ['**/business/**'],
-            message: 'base/ 是无业务封装层，禁止引用 business/，共享能力请下沉到 base/'
-          }]
-        }]
-      }
     }
   ],
   rules: {

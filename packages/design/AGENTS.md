@@ -40,7 +40,7 @@ pnpm check:design    # 校验产物与源同步、SPEC↔tokens 一致（pre-com
 
 本目录**只包含规范与 token/变量**，以下内容一律不得加入：
 
-1. **组件实现**：不写任何组件代码（React/Vue/Flutter widget 等），不存放组件库（如 `@smart-campus-map/components`）的实现、用法文档或 API 说明。组件实现归各消费方（web 端：`packages/web-shared/components`；Flutter 端：`apps/flutter` 工程）。
+1. **组件实现**：不写任何组件代码（React/Vue/Flutter widget 等），不存放组件库（如 `@smart-campus-map/web-ui`）的实现、用法文档或 API 说明。组件实现归各消费方（web 端：`packages/web-shared/` 下的 ui / components 包；Flutter 端：`apps/flutter` 工程）。
 2. **产品文档**：不放 PRD、需求文档、页面线框、功能清单等产品层内容（PRD 归产品侧管理，不入本仓）。
 3. **业务/技术实现**：不放后端设计、数据库 schema、接口定义、加密方案等实现细节。
 4. **token 产物对具体组件库的耦合**：`tokens/` 只产出与框架无关的变量（CSS 变量、TS 常量、Dart 常量）。针对具体组件库的 token 级映射（如 antd `ThemeConfig` 的 `token` 部分）可作为便利产物保留，但组件级覆盖（`components` 级定制）不应新增，应下沉到消费方的组件库。

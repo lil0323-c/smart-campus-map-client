@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { App as AntdApp, ConfigProvider } from 'antd';
 import zhCN from 'antd/locale/zh_CN';
-import { campusTheme } from '@smart-campus-map/tokens/theme';
+import { campusTheme } from '@smart-campus-map/web-tokens/theme';
 
 /**
  * 应用级 Provider：注入 campusTheme（antd ThemeConfig）与中文语言包。

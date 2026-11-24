@@ -1,7 +1,7 @@
-import '@smart-campus-map/tokens/tokens.css';
+import '@smart-campus-map/web-tokens/tokens.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { CampusProvider } from '@smart-campus-map/components';
+import { CampusProvider } from '@smart-campus-map/web-ui';
 import { App } from './App';
 
 createRoot(document.getElementById('root')!).render(

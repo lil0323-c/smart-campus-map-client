@@ -1,9 +1,9 @@
 {
-  "name": "@smart-campus-map/components",
+  "name": "@smart-campus-map/web-ui",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "web 端共享组件库：src/base 为 antd 二次封装与通用基础组件（无业务语义），src/business 为 web/admin 通用业务组件",
+  "description": "web 端 UI 基础库：antd 二次封装与通用基础组件（无业务语义）；web/admin 通用业务组件未来归 @smart-campus-map/web-components（web-shared/components/）",
   "exports": {
     ".": "./src/index.ts"
   },
@@ -12,7 +12,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@smart-campus-map/tokens": "workspace:*"
+    "@smart-campus-map/web-tokens": "workspace:*"
   },
   "peerDependencies": {
     "antd": "^6.0.0",

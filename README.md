@@ -13,8 +13,9 @@
 | `apps/android/` | （占位） | 原生 Android，规划位，开工时建立 |
 | `apps/ios/` | （占位） | 原生 iOS，规划位，开工时建立 |
 | `packages/design/` | （规范源） | 设计规范与 design token 唯一源头（规范文档 + tokens.json + 生成器），全端共享，不存产物 |
-| `packages/web-shared/components/` | `@smart-campus-map/components` | web 端共享组件库。`src/base/`：antd 二次封装（主题注入 CampusProvider + 通用基础组件，无业务语义）；`src/business/`：web 和 admin 通用的业务共享组件 |
-| `packages/web-shared/tokens/` | `@smart-campus-map/tokens` | design token 封装包。dist 产物由 design 生成器产出，本包负责构建与分发 |
+| `packages/web-shared/ui/` | `@smart-campus-map/web-ui` | web 端 UI 基础库：antd 二次封装（主题注入 CampusProvider + 通用基础组件，无业务语义） |
+| `packages/web-shared/components/` | `@smart-campus-map/web-components` | web / admin 通用业务组件（依赖 ui），规划位，首个业务组件出现时建立 |
+| `packages/web-shared/tokens/` | `@smart-campus-map/web-tokens` | design token 封装包。dist 产物由 design 生成器产出，本包负责构建与分发 |
 | `scripts/` | （仓库脚本） | 校验与守卫脚本，被 husky 钩子与 AI 约束层调用，清单见 [scripts/README.md](scripts/README.md) |
 
 ## 技术栈

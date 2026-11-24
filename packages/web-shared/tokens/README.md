@@ -1,4 +1,4 @@
-# @smart-campus-map/tokens
+# @smart-campus-map/web-tokens
 
 design token 封装包，是规范源目录 `packages/design/` 与 Web 各应用之间的桥梁。
 

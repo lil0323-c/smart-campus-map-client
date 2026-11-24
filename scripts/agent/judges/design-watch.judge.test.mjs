@@ -28,7 +28,7 @@ test('classify：design 源/产物/SPEC 各归其位', () => {
 test('classify：src 识别（SCAN_DIRS 内 .ts/.tsx/.css/.less/.scss/.sass，扩展名大小写不敏感）', () => {
   assert.deepEqual(classify('sites/web/src/App.tsx'), { ...NONE, src: true });
   assert.deepEqual(classify('sites/admin/src/a.ts'), { ...NONE, src: true });
-  assert.deepEqual(classify('packages/web-shared/components/src/a.css'), { ...NONE, src: true });
+  assert.deepEqual(classify('packages/web-shared/ui/src/a.css'), { ...NONE, src: true });
   assert.deepEqual(classify('sites/web/src/a.less'), { ...NONE, src: true });
   assert.deepEqual(classify('sites/web/src/a.scss'), { ...NONE, src: true });
   assert.deepEqual(classify('sites/web/src/A.CSS'), { ...NONE, src: true }, '扩展名大小写');
