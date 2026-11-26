@@ -7,8 +7,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { afterAll as after, test } from 'vitest';
-import assert from 'node:assert/strict';
+import { afterAll, expect, test } from 'vitest';
 
 import { AUTO_MSG_RE, COMMIT_MSG_RE } from './check-commit-msg.mjs';
 
@@ -28,7 +27,7 @@ test('COMMIT_MSG_RE：八个 type + 可选 scope 通过', () => {
     'ci: 加缓存',
     'feat(map): 支持搜索',
   ]) {
-    assert.ok(COMMIT_MSG_RE.test(ok), ok);
+    expect(COMMIT_MSG_RE.test(ok)).toBeTruthy();
   }
 });
 
@@ -41,20 +40,20 @@ test('COMMIT_MSG_RE：无空格 / 多空格 / 非法 type / 缺冒号描述不�
     'feature: 非法 type',
     'feat:',
   ]) {
-    assert.ok(!COMMIT_MSG_RE.test(bad), bad);
+    expect(!COMMIT_MSG_RE.test(bad)).toBeTruthy();
   }
 });
 
 test('AUTO_MSG_RE：git 自动生成的提交信息放行', () => {
   for (const auto of ['Merge branch x', 'Revert "feat: y"', 'fixup! feat: y', 'squash! z']) {
-    assert.ok(AUTO_MSG_RE.test(auto), auto);
+    expect(AUTO_MSG_RE.test(auto)).toBeTruthy();
   }
 });
 
 // ---------- 协议层（临时提交信息文件） ----------
 
 const dir = mkdtempSync(join(tmpdir(), 'commit-msg-test-'));
-after(() => rmSync(dir, { recursive: true, force: true }));
+afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 function runHook(message) {
   const file = join(dir, 'COMMIT_EDITMSG');
@@ -64,18 +63,18 @@ function runHook(message) {
 
 test('协议：合法提交信息 exit 0 且无输出', () => {
   const r = runHook('feat: 地图页增加关键词搜索\n');
-  assert.equal(r.status, 0);
-  assert.equal(r.stderr, '');
+  expect(r.status).toBe(0);
+  expect(r.stderr).toBe('');
 });
 
 test('协议：冒号后无空格 → exit 1 且提示正确格式（H1）', () => {
   const r = runHook('feat:地图页增加关键词搜索\n');
-  assert.equal(r.status, 1);
-  assert.match(r.stderr, /不符合 Conventional Commits/);
-  assert.match(r.stderr, /冒号后一个空格/);
+  expect(r.status).toBe(1);
+  expect(r.stderr).toMatch(/不符合 Conventional Commits/);
+  expect(r.stderr).toMatch(/冒号后一个空格/);
 });
 
 test('协议：Merge 提交信息 exit 0（自动生成放行）', () => {
   const r = runHook("Merge branch 'feature/x' into main\n");
-  assert.equal(r.status, 0);
+  expect(r.status).toBe(0);
 });
