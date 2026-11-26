@@ -4,7 +4,7 @@
 // runChecks（产物重建 diff / SPEC 一致性）是重量级仓库检查，由 check:design 覆盖，不在此重复。
 // 运行：pnpm test:hooks（pre-commit 在约束体系文件变更时自动执行）
 import { spawnSync } from 'node:child_process';
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';

@@ -11,7 +11,7 @@ packages/design/
 ├── docs/               # 设计规范文档（DESIGN-SPEC、各维度 preview）
 └── tokens/
     ├── tokens.json     # 设计 token 唯一源文件（所有产物由它生成）
-    └── build.mjs       # 生成器（Node >= 18，零依赖）
+    └── build.mjs       # 生成器（Node >= 22）
 ```
 
 > 本目录不存产物。产物由生成器直接输出到消费方：Web → `packages/web-shared/tokens/dist/`；Flutter → `apps/flutter/lib/gen/`（flutter 建立后启用）。

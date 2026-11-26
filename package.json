@@ -5,7 +5,7 @@
   "type": "module",
   "packageManager": "pnpm@12.9.1",
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
   },
   "scripts": {
     "preinstall": "npx only-allow pnpm",
@@ -21,7 +21,7 @@
     "check:design": "node scripts/husky/check-design.mjs",
     "check:confirm-set": "node scripts/husky/check-confirm-set.mjs",
     "check:structure": "node scripts/husky/check-structure.mjs",
-    "test:hooks": "node --test scripts/",
+    "test:hooks": "vitest run scripts/",
     "lint": "eslint . --ext .ts,.tsx,.mts,.cts,.mjs,.js,.cjs",
     "typecheck": "pnpm -r typecheck",
     "prepare": "husky"
@@ -39,6 +39,7 @@
     "lint-staged": "^15.5.2",
     "node-notifier": "^10.0.1",
     "only-allow": "^1.2.2",
-    "typescript": "~5.6.3"
+    "typescript": "~5.6.3",
+    "vitest": "^5.1.1"
   }
 }

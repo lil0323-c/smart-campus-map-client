@@ -4,7 +4,7 @@
 // 触发 eslint 的用例会真实调用 pnpm exec（重量级），由日常使用与 lint 门禁覆盖，不在此重复。
 // 运行：pnpm test:hooks（pre-commit 在约束体系文件变更时自动执行）
 import { spawnSync } from 'node:child_process';
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';

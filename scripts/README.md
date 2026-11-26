@@ -1,6 +1,6 @@
 # scripts/
 
-仓库校验与守卫脚本，零依赖（纯 Node）。结构：`husky/` 放提交链路校验脚本（含被 pre-commit 调用的 check 系列），`agent/` 放 AI 约束层钩子（两层架构：`judges/` 纯判定 + `claude/` 协议适配，机制见 [AGENT-HOOKS.md](./AGENT-HOOKS.md)），根目录平铺文档。
+仓库校验与守卫脚本，行为单测用 vitest。结构：`husky/` 放提交链路校验脚本（含被 pre-commit 调用的 check 系列），`agent/` 放 AI 约束层钩子（两层架构：`judges/` 纯判定 + `claude/` 协议适配，机制见 [AGENT-HOOKS.md](./AGENT-HOOKS.md)），根目录平铺文档。
 
 | 脚本 | 作用 | 触发时机 |
 | --- | --- | --- |
@@ -26,7 +26,7 @@
 
 - 新增校验脚本命名 `check-<领域>.mjs`，提交链路（含 pre-commit 调用）放 `husky/`，AI 约束层放 `agent/`；文件头注释写明用途与触发方式，并在上表登记一行；
 - 被 husky 或 AI 钩子调用的脚本属于约束体系，修改需经开发者确认（见根 AGENTS.md、[AGENT-HOOKS.md](./AGENT-HOOKS.md) 与 [HUSKY-HOOKS.md](./HUSKY-HOOKS.md)）；
-- agent 钩子与 husky 校验脚本配同名 `.test.mjs` 行为单测（node:test 进程内跑判定函数 + 少量子进程协议用例），改脚本必须同步改测试；确认集等规则数据以钩子文件内常量为单一数据源，`husky/check-confirm-set.mjs` 负责比对 settings.json / AGENTS.md 不漂移；
+- agent 钩子与 husky 校验脚本配同名 `.test.mjs` 行为单测（vitest 进程内跑判定函数 + 少量子进程协议用例），改脚本必须同步改测试；确认集等规则数据以钩子文件内常量为单一数据源，`husky/check-confirm-set.mjs` 负责比对 settings.json / AGENTS.md 不漂移；
 - 机制文档按主题平级拆分：`README.md`（本索引）/ `AGENT-HOOKS.md`（AI 钩子机制）/ `HUSKY-HOOKS.md`（提交期闸门机制）；
 - 目录/路径变更后，全仓（含 agent 配置文件）grep 旧路径，零残留才算完成；
-- 保持零依赖：只用 Node 内置模块，不引入 npm 包（唯一例外：`agent/claude/notify-task-completed.mjs` 依赖根 devDependency `node-notifier`——系统通知无 Node 内置能力；它只做通知不参与判定，故障不影响约束体系）。
+- 依赖克制：新增 npm 包按根 AGENTS.md「依赖新增需先报告」确认后入根 devDependencies（现有两处：`agent/claude/notify-task-completed.mjs` 依赖 `node-notifier`——系统通知无 Node 内置能力，它只做通知不参与判定，故障不影响约束体系；`.test.mjs` 行为单测依赖 vitest——v4+ 要求 Node >= 20.12，与本仓 Node 22 锚定兼容）。

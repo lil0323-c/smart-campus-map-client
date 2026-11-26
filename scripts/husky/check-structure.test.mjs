@@ -2,7 +2,7 @@
 // check-structure.mjs 的纯函数单测：lint-staged glob 解析、lint --ext 解析、集合差异。
 // 主流程（真实仓库扫描）由 pnpm check:structure 与 pre-commit 真实执行背书，不在此重复。
 // 运行：pnpm test:hooks（pre-commit 在约束体系文件变更时自动执行）
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
 
 import { diffExts, parseLintExts, parseStagedGlob } from './check-structure.mjs';
