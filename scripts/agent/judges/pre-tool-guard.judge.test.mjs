@@ -167,6 +167,14 @@ test('非文件/Bash 工具（如 Read）一律放行', () => {
   expect(evaluate({ tool: 'Read', input: { file_path: 'AGENTS.md' }, cwd: CWD }).action).toBe('allow');
 });
 
+test('兜底：缺参/畸形输入走默认值，不误拦；file_path 缺省时回退 input.path 判定仍生效', () => {
+  expect(evaluate({ tool: 'Bash', input: undefined, cwd: CWD }).action).toBe('allow'); // input ?? {}
+  expect(evaluate({ tool: 'Bash', input: {}, cwd: CWD }).action).toBe('allow'); // command ?? ''
+  expect(evaluate({ tool: 'Edit', input: undefined, cwd: CWD }).action).toBe('allow'); // input ?? {}
+  expect(evaluate({ tool: 'Edit', input: {}, cwd: CWD }).action).toBe('allow'); // file_path ?? path ?? ''
+  expect(evaluate({ tool: 'Edit', input: { path: 'AGENTS.md' }, cwd: CWD }).action).toBe('ask'); // 回退 input.path
+});
+
 // —— 协议层（子进程）：验证 claude adapter 的 stdin/exit/stdout 契约 ——
 
 function runHook(payload) {

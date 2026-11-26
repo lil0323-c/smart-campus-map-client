@@ -111,6 +111,16 @@ test('反向：「基础色板」章节缺失 → 显式报错而非静默跳过
   expect(checkSpecTokensConsistency(root)).toMatch(/未在 DESIGN-SPEC\.md 找到「基础色板」章节/);
 });
 
+test('兜底：tokens 无 color 键按空集处理（不跳过反向检查），color 成员为 null 跳过不误报', () => {
+  // tokens.color ?? {}：空 tokens 触发反向「色板未落地」报错而非崩溃
+  const noColor = makeRoot({ tokens: {}, spec: specWith() });
+  expect(checkSpecTokensConsistency(noColor)).toMatch(/SPEC 基础色板的 #A1B2C3 未在 tokens\.json 中落地/);
+
+  // collectHexes 遇 null 成员跳过，其余色值正常参与双向检查
+  const nullMember = makeRoot({ tokens: { color: { primary: '#A1B2C3', empty: null } }, spec: specWith() });
+  expect(checkSpecTokensConsistency(nullMember)).toBe(null);
+});
+
 test('缺 tokens.json 或主 SPEC 时静默跳过（结构未就绪不算不一致）', () => {
   const root = mkdtempSync(join(tmpdir(), 'design-consistency-test-'));
   roots.push(root);

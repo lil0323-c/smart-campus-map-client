@@ -22,6 +22,8 @@ const HEX_RE = new RegExp(HEX_SOURCE, 'g');
 // 放宽会对章节内可能出现的锚点链接（如 (#110-配色使用红线)）误报「未落地」
 const HEX6_RE = /#[0-9a-fA-F]{6}\b/g;
 
+// walk / checkDistSync 仅由 check-design 子进程链路覆盖（spawnSync 进程边界外 V8 不统计），忽略以免污染覆盖率报告
+/* v8 ignore start */
 function walk(dir, base = dir) {
   const out = [];
   for (const name of readdirSync(dir)) {
@@ -67,6 +69,7 @@ export function checkDistSync(root) {
     rmSync(tmp, { recursive: true, force: true });
   }
 }
+/* v8 ignore stop */
 
 function collectHexes(node, out = new Set()) {
   if (typeof node === 'string') {

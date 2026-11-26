@@ -6,6 +6,9 @@ dist*
 node_modules*
 *.tsbuildinfo
 
+# 测试覆盖率报告
+coverage/
+
 # 包管理器调试日志
 npm-debug.log*
 pnpm-debug.log*
