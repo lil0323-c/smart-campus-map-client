@@ -34,6 +34,8 @@ export function missingDocForms(docForms, agentsText) {
 }
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+// 主流程由子进程协议用例覆盖（spawnSync 进程边界外 V8 不统计），忽略以免污染覆盖率报告
+/* v8 ignore start */
 if (isMain) {
   const root = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
 
@@ -71,3 +73,4 @@ if (isMain) {
   }
   console.log(`✓ check:confirm-set 通过（确认集 ${globs.length} 项，钩子 / ask / AGENTS.md 三处一致）`);
 }
+/* v8 ignore stop */

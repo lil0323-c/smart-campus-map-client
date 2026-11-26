@@ -22,6 +22,8 @@
     "check:confirm-set": "node scripts/husky/check-confirm-set.mjs",
     "check:structure": "node scripts/husky/check-structure.mjs",
     "test:hooks": "vitest run scripts/",
+    "test:watch": "vitest watch scripts/",
+    "test:coverage": "vitest run scripts/ --coverage",
     "lint": "eslint . --ext .ts,.tsx,.mts,.cts,.mjs,.js,.cjs",
     "typecheck": "pnpm -r typecheck",
     "prepare": "husky"
@@ -32,6 +34,7 @@
   "devDependencies": {
     "@typescript-eslint/eslint-plugin": "^8.71.1",
     "@typescript-eslint/parser": "^8.71.1",
+    "@vitest/coverage-v8": "5.1.1",
     "eslint": "^8.57.0",
     "eslint-plugin-react-hooks": "^4.6.2",
     "eslint-plugin-react-refresh": "^0.4.9",

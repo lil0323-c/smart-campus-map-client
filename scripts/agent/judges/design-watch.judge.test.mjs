@@ -56,10 +56,19 @@ test('writtenContent：Write 的 content / Edit 的 new_string / MultiEdit 的 e
   expect(writtenContent({})).toBe('');
 });
 
+test('writtenContent 兜底：edits 条目缺 new_string / 为 null 时按空串拼', () => {
+  expect(writtenContent({ edits: [{}] })).toBe('');
+  expect(writtenContent({ edits: [null, { new_string: 'x' }] })).toBe('\nx');
+});
+
 test('planPostEdit：无关文件 skip', () => {
   expect(planPostEdit({ input: { file_path: 'README.md', new_string: 'x' }, cwd: CWD }).action).toBe('skip');
   expect(planPostEdit({ input: {}, cwd: CWD }).action).toBe('skip');
   expect(planPostEdit({ input: undefined, cwd: CWD }).action).toBe('skip');
+});
+
+test('planPostEdit 兜底：src 编辑无写入内容时不扫色值直接 skip', () => {
+  expect(planPostEdit({ input: { file_path: 'sites/web/src/a.css' }, cwd: CWD }).action).toBe('skip');
 });
 
 test('planPostEdit：design 源/产物文件 → run-checks 且 scope 正确', () => {

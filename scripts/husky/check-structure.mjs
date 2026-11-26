@@ -53,6 +53,8 @@ export function diffExts(base, actual) {
 // 「哪些类型要 eslint 排版」三处同源：format-edit.judge.mjs 的 ESLINT_EXTS 是唯一基准，
 // 根 lint --ext 与 lint-staged glob 必须与之相等（不等 → 排版自动化打折扣，
 // layout 问题拖到 lint 门禁才暴露）
+// 仅被下方 isMain 主流程调用（子进程覆盖，V8 不统计），忽略以免污染覆盖率报告
+/* v8 ignore start */
 function assertSameExts(problems, label, actualSet) {
   const { missing, extra } = diffExts(ESLINT_EXTS, actualSet);
   if (missing.length || extra.length) {
@@ -62,8 +64,11 @@ function assertSameExts(problems, label, actualSet) {
     );
   }
 }
+/* v8 ignore stop */
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+// 主流程由子进程协议用例覆盖（spawnSync 进程边界外 V8 不统计），忽略以免污染覆盖率报告
+/* v8 ignore start */
 if (isMain) {
   const root = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
   const SITES = join(root, 'sites');
@@ -242,3 +247,4 @@ if (isMain) {
   }
   console.log(`✓ check:structure 通过（sites/ 下 ${sites.length} 个子项目均已登记）`);
 }
+/* v8 ignore stop */

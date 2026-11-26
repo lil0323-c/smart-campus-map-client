@@ -13,6 +13,8 @@ export const AUTO_MSG_RE = /^(Merge|Revert|fixup!|squash!)/;
 export const COMMIT_MSG_RE = /^(feat|fix|chore|docs|refactor|test|build|ci)(\(.+\))?: \S/;
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+// 主流程由子进程协议用例覆盖（spawnSync 进程边界外 V8 不统计），忽略以免污染覆盖率报告
+/* v8 ignore start */
 if (isMain) {
   const msg = readFileSync(process.argv[2], 'utf8').split('\n')[0].trim();
 
@@ -25,3 +27,4 @@ if (isMain) {
     process.exit(1);
   }
 }
+/* v8 ignore stop */
