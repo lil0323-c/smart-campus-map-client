@@ -3,15 +3,14 @@
 // 主流程（读真实 settings.json / AGENTS.md / 调 pre-tool-guard --describe）
 // 由 pnpm check:confirm-set 与 pre-commit 真实执行背书，不在此重复。
 // 运行：pnpm test:hooks（pre-commit 在约束体系文件变更时自动执行）
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import { expect, test } from 'vitest';
 
 import { diffAskRules, expectedAskRules, missingDocForms } from './check-confirm-set.mjs';
 
 const GLOBS = ['scripts/**/*.mjs', '.husky/**'];
 
 test('expectedAskRules：每个 glob 生成 Edit/Write 两条', () => {
-  assert.deepEqual(expectedAskRules(GLOBS), [
+  expect(expectedAskRules(GLOBS)).toEqual([
     'Edit(./scripts/**/*.mjs)',
     'Write(./scripts/**/*.mjs)',
     'Edit(./.husky/**)',
@@ -21,7 +20,7 @@ test('expectedAskRules：每个 glob 生成 Edit/Write 两条', () => {
 
 test('diffAskRules：一致时无问题', () => {
   const expected = expectedAskRules(GLOBS);
-  assert.deepEqual(diffAskRules(expected, [...expected].reverse()), []);
+  expect(diffAskRules(expected, [...expected].reverse())).toEqual([]);
 });
 
 test('diffAskRules：ask 缺兜底与多余条目双向检出', () => {
@@ -30,16 +29,13 @@ test('diffAskRules：ask 缺兜底与多余条目双向检出', () => {
     ...expected.slice(1), // 缺第一条
     'Edit(./README.md)', // 多余
   ]);
-  assert.ok(problems.some((p) => p.includes('缺少兜底条目：Edit(./scripts/**/*.mjs)')));
-  assert.ok(problems.some((p) => p.includes('确认集之外的文件条目：Edit(./README.md)')));
-  assert.equal(problems.length, 2);
+  expect(problems.some((p) => p.includes('缺少兜底条目：Edit(./scripts/**/*.mjs)'))).toBeTruthy();
+  expect(problems.some((p) => p.includes('确认集之外的文件条目：Edit(./README.md)'))).toBeTruthy();
+  expect(problems.length).toBe(2);
 });
 
 test('missingDocForms：反引号形态才计数，缺失时报出', () => {
   const text = '需确认：`scripts/**/*.mjs`（不含 .test.mjs）、`.husky/`、AGENTS.md';
-  assert.deepEqual(missingDocForms(['scripts/**/*.mjs', '.husky/'], text), []);
-  assert.deepEqual(
-    missingDocForms(['scripts/**/*.mjs', '.claude/settings*.json'], text),
-    ['AGENTS.md「需确认的文件」清单未提及：.claude/settings*.json'],
-  );
+  expect(missingDocForms(['scripts/**/*.mjs', '.husky/'], text)).toEqual([]);
+  expect(missingDocForms(['scripts/**/*.mjs', '.claude/settings*.json'], text)).toEqual(['AGENTS.md「需确认的文件」清单未提及：.claude/settings*.json']);
 });

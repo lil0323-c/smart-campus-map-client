@@ -8,8 +8,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { after, test } from 'node:test';
-import assert from 'node:assert/strict';
+import { afterAll, expect, test } from 'vitest';
 
 import { BRANCH_RE } from './check-branch-name.mjs';
 
@@ -19,20 +18,20 @@ const HOOK = join(dirname(fileURLToPath(import.meta.url)), 'check-branch-name.mj
 
 test('BRANCH_RE：主干与六个全词前缀通过', () => {
   for (const ok of ['master', 'main', 'feature/map-search', 'bugfix/x', 'hotfix/x', 'chore/x', 'docs/x', 'refactor/x']) {
-    assert.ok(BRANCH_RE.test(ok), ok);
+    expect(BRANCH_RE.test(ok)).toBeTruthy();
   }
 });
 
 test('BRANCH_RE：裸词、错误前缀、空前缀描述不通过', () => {
   for (const bad of ['foo', 'feat/x', 'FEATURE/x', 'feature/', 'fix-bug', 'develop']) {
-    assert.ok(!BRANCH_RE.test(bad), bad);
+    expect(!BRANCH_RE.test(bad)).toBeTruthy();
   }
 });
 
 // ---------- 协议层（临时 git 仓库） ----------
 
 const repos = [];
-after(() => repos.forEach((r) => rmSync(r, { recursive: true, force: true })));
+afterAll(() => repos.forEach((r) => rmSync(r, { recursive: true, force: true })));
 
 function makeRepo() {
   const dir = mkdtempSync(join(tmpdir(), 'branch-name-test-'));
@@ -48,8 +47,8 @@ const runHook = (cwd) => spawnSync(process.execPath, [HOOK], { cwd, encoding: 'u
 test('协议：合法分支 exit 0 且无输出', () => {
   const git = makeRepo();
   const r = runHook(git(['rev-parse', '--show-toplevel']).trim());
-  assert.equal(r.status, 0);
-  assert.equal(r.stderr, '');
+  expect(r.status).toBe(0);
+  expect(r.stderr).toBe('');
 });
 
 test('协议：非法分支 exit 1 且报错提示规范', () => {
@@ -57,8 +56,8 @@ test('协议：非法分支 exit 1 且报错提示规范', () => {
   const cwd = git(['rev-parse', '--show-toplevel']).trim();
   git(['switch', '-c', 'foo']);
   const r = runHook(cwd);
-  assert.equal(r.status, 1);
-  assert.match(r.stderr, /分支名 'foo' 不符合规范/);
+  expect(r.status).toBe(1);
+  expect(r.stderr).toMatch(/分支名 'foo' 不符合规范/);
 });
 
 test('协议：detached HEAD 静默放行（exit 0、无栈追踪、无 fatal 输出）', () => {
@@ -66,7 +65,7 @@ test('协议：detached HEAD 静默放行（exit 0、无栈追踪、无 fatal �
   const cwd = git(['rev-parse', '--show-toplevel']).trim();
   git(['checkout', '-q', '--detach', 'HEAD']);
   const r = runHook(cwd);
-  assert.equal(r.status, 0);
-  assert.equal(r.stdout, '');
-  assert.equal(r.stderr, '');
+  expect(r.status).toBe(0);
+  expect(r.stdout).toBe('');
+  expect(r.stderr).toBe('');
 });

@@ -6,8 +6,7 @@
 // 运行：pnpm test:hooks（pre-commit 在约束体系文件变更时自动执行）
 import { spawnSync } from 'node:child_process';
 import { existsSync, rmSync, writeFileSync } from 'node:fs';
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import { expect, test } from 'vitest';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -17,20 +16,17 @@ import { flagPath } from '../session-flag.mjs';
 const ADAPTER = join(dirname(fileURLToPath(import.meta.url)), '../claude/check-after-edit.mjs');
 
 test('decide：无 flag 一律 skip（stop_hook_active 不影响）', () => {
-  assert.equal(decide({ flagExists: false, stopHookActive: false }), 'skip');
-  assert.equal(decide({ flagExists: false, stopHookActive: true }), 'skip');
+  expect(decide({ flagExists: false, stopHookActive: false })).toBe('skip');
+  expect(decide({ flagExists: false, stopHookActive: true })).toBe('skip');
 });
 
 test('decide：有 flag 时首次 enforce、stop_hook_active 降级 warn（防死循环）', () => {
-  assert.equal(decide({ flagExists: true, stopHookActive: false }), 'enforce');
-  assert.equal(decide({ flagExists: true, stopHookActive: true }), 'warn');
+  expect(decide({ flagExists: true, stopHookActive: false })).toBe('enforce');
+  expect(decide({ flagExists: true, stopHookActive: true })).toBe('warn');
 });
 
 test('CHECKS：门禁检查项为 lint / typecheck / check:design', () => {
-  assert.deepEqual(
-    CHECKS.map(([cmd, args]) => [cmd, ...args].join(' ')),
-    ['pnpm lint', 'pnpm typecheck', 'pnpm check:design'],
-  );
+  expect(CHECKS.map(([cmd, args]) => [cmd, ...args].join(' '))).toEqual(['pnpm lint', 'pnpm typecheck', 'pnpm check:design']);
 });
 
 // —— 协议层（子进程，claude adapter）——
@@ -40,14 +36,14 @@ test('协议：无本会话 flag 时 exit 0 且无输出（秒退）', () => {
     input: JSON.stringify({ session_id: `test-no-flag-${process.pid}` }),
     encoding: 'utf8',
   });
-  assert.equal(r.status, 0);
-  assert.equal(r.stdout, '');
-  assert.equal(r.stderr, '');
+  expect(r.status).toBe(0);
+  expect(r.stdout).toBe('');
+  expect(r.stderr).toBe('');
 });
 
 test('协议：畸形 JSON fail-open（exit 0 不阻塞）', () => {
   const r = spawnSync('node', [ADAPTER], { input: 'not a json', encoding: 'utf8' });
-  assert.equal(r.status, 0);
+  expect(r.status).toBe(0);
 });
 
 test('协议：有 flag 但 pnpm 无法启动 → fail-open（exit 0 + 保留 flag 下轮重试）', () => {
@@ -61,9 +57,9 @@ test('协议：有 flag 但 pnpm 无法启动 → fail-open（exit 0 + 保留 fl
       encoding: 'utf8',
       env: { ...process.env, PATH: '/nonexistent' },
     });
-    assert.equal(r.status, 0);
-    assert.match(r.stderr, /无法执行 pnpm/);
-    assert.ok(existsSync(flag), 'flag 应保留');
+    expect(r.status).toBe(0);
+    expect(r.stderr).toMatch(/无法执行 pnpm/);
+    expect(existsSync(flag)).toBeTruthy();
   } finally {
     rmSync(flag, { force: true });
   }

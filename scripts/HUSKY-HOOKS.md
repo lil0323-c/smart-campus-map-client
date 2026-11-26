@@ -24,7 +24,7 @@
 
 ## 3. 约定
 
-- 零依赖：校验脚本只用 Node 内置模块；clone 后 `pnpm install` 即可运行（钩子里的 `pnpm check:design`、`lint-staged` 等命令依赖安装）；
+- 校验脚本 clone 后 `pnpm install` 即可运行（钩子里的 `pnpm check:design`、`lint-staged` 等命令依赖安装；同名 `.test.mjs` 行为单测用 vitest，根 devDependency）；
 - 闸门脚本以退出码表态：`exit 1` = 阻断提交/推送，stderr 写明原因与修复方式（通常是 `pnpm check:design` 或对应命令）;
 - 分支命名是"提醒 + 硬拦"两段式：post-checkout 只提醒（`|| true` 不影响切换），硬拦在 pre-commit / pre-push;
 - `lint-staged` 只修 staged 文件的排版（`--fix-type layout`），不改逻辑；

@@ -5,8 +5,7 @@
 // 运行：pnpm test:hooks（pre-commit 在约束体系文件变更时自动执行）
 import { spawnSync } from 'node:child_process';
 import { existsSync, rmSync } from 'node:fs';
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import { expect, test } from 'vitest';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -22,34 +21,34 @@ test('shouldMark：代码 / json / 样式文件触发门禁标记', () => {
     'tokens.json',
     'a.css', 'a.less', 'a.scss', 'a.sass',
   ]) {
-    assert.equal(shouldMark(f), true, f);
+    expect(shouldMark(f), f).toBe(true);
   }
 });
 
 test('shouldMark：无门禁对应的类型不触发（含大小写归一）', () => {
-  assert.equal(shouldMark('AGENTS.md'), false);
-  assert.equal(shouldMark('preview.html'), false);
-  assert.equal(shouldMark('Makefile'), false);
-  assert.equal(shouldMark('A.CSS'), true, '扩展名大小写不敏感');
-  assert.equal(shouldMark('A.JSON'), true, '扩展名大小写不敏感');
+  expect(shouldMark('AGENTS.md')).toBe(false);
+  expect(shouldMark('preview.html')).toBe(false);
+  expect(shouldMark('Makefile')).toBe(false);
+  expect(shouldMark('A.CSS'), '扩展名大小写不敏感').toBe(true);
+  expect(shouldMark('A.JSON'), '扩展名大小写不敏感').toBe(true);
 });
 
 test('decideMark：项目内触发类型 → mark，其余 → skip', () => {
-  assert.equal(decideMark({ input: { file_path: 'sites/web/src/a.css' }, cwd: CWD }).action, 'mark');
-  assert.equal(decideMark({ input: { file_path: `${CWD}/sites/web/src/a.ts` }, cwd: CWD }).action, 'mark');
-  assert.equal(decideMark({ input: { file_path: 'AGENTS.md' }, cwd: CWD }).action, 'skip');
-  assert.equal(decideMark({ input: { file_path: '/tmp/job-workspace/draft.json' }, cwd: CWD }).action, 'skip');
-  assert.equal(decideMark({ input: {}, cwd: CWD }).action, 'skip');
-  assert.equal(decideMark({ input: undefined, cwd: CWD }).action, 'skip');
+  expect(decideMark({ input: { file_path: 'sites/web/src/a.css' }, cwd: CWD }).action).toBe('mark');
+  expect(decideMark({ input: { file_path: `${CWD}/sites/web/src/a.ts` }, cwd: CWD }).action).toBe('mark');
+  expect(decideMark({ input: { file_path: 'AGENTS.md' }, cwd: CWD }).action).toBe('skip');
+  expect(decideMark({ input: { file_path: '/tmp/job-workspace/draft.json' }, cwd: CWD }).action).toBe('skip');
+  expect(decideMark({ input: {}, cwd: CWD }).action).toBe('skip');
+  expect(decideMark({ input: undefined, cwd: CWD }).action).toBe('skip');
   // input.path 别名同样识别
-  assert.equal(decideMark({ input: { path: 'sites/web/src/a.css' }, cwd: CWD }).action, 'mark');
+  expect(decideMark({ input: { path: 'sites/web/src/a.css' }, cwd: CWD }).action).toBe('mark');
 });
 
 test('flagPath：按 session_id 隔离，文件名非法字符清洗', () => {
-  assert.notEqual(flagPath('sess-a'), flagPath('sess-b'));
-  assert.ok(flagPath('sess-a').endsWith('campus-edited-sess-a.flag'));
-  assert.ok(flagPath('a/b c').endsWith('campus-edited-a_b_c.flag'));
-  assert.ok(flagPath(undefined).endsWith('campus-edited-unknown.flag'));
+  expect(flagPath('sess-a')).not.toBe(flagPath('sess-b'));
+  expect(flagPath('sess-a').endsWith('campus-edited-sess-a.flag')).toBeTruthy();
+  expect(flagPath('a/b c').endsWith('campus-edited-a_b_c.flag')).toBeTruthy();
+  expect(flagPath(undefined).endsWith('campus-edited-unknown.flag')).toBeTruthy();
 });
 
 // —— 协议层（子进程，claude adapter）——
@@ -67,13 +66,13 @@ test('协议：css 编辑写入本会话 flag，md 不写', () => {
   rmSync(flag, { force: true });
   try {
     const r1 = runHook({ tool_input: { file_path: '/repo/sites/web/src/a.css' } }, sid);
-    assert.equal(r1.status, 0);
-    assert.ok(existsSync(flag), 'css 编辑应写入 flag');
+    expect(r1.status).toBe(0);
+    expect(existsSync(flag)).toBeTruthy();
 
     rmSync(flag, { force: true });
     const r2 = runHook({ tool_input: { file_path: '/repo/AGENTS.md' } }, sid);
-    assert.equal(r2.status, 0);
-    assert.ok(!existsSync(flag), 'md 编辑不应写入 flag');
+    expect(r2.status).toBe(0);
+    expect(!existsSync(flag)).toBeTruthy();
   } finally {
     rmSync(flag, { force: true });
   }
@@ -85,8 +84,8 @@ test('协议：项目外的绝对路径不标记', () => {
   rmSync(flag, { force: true });
   try {
     const r = runHook({ tool_input: { file_path: '/tmp/job-workspace/draft.json' } }, sid);
-    assert.equal(r.status, 0);
-    assert.ok(!existsSync(flag), '项目外文件不应写入 flag');
+    expect(r.status).toBe(0);
+    expect(!existsSync(flag)).toBeTruthy();
   } finally {
     rmSync(flag, { force: true });
   }

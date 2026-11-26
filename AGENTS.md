@@ -38,11 +38,11 @@ pnpm build             # 生产构建（tokens → web → admin）
 ## 约定
 
 - 包管理只用 **pnpm**（根与各 workspace 包的 `preinstall` 钩子用 only-allow 拦截 npm/yarn 安装；注意 npm 7+ 会先把文件解压进 `node_modules` 再运行 preinstall，拦截报错退出后删除残留重装即可），`package-lock.json` / `yarn.lock` 已在 `.gitignore` 拦截入库；
-- **Node 版本锚定 18**：`.nvmrc` 声明版本，依赖的 Node 兼容性由 lockfile 锁定与「依赖新增需先报告」把关；不开 `engine-strict`——它会在依赖解析阶段抢先报错，盖掉 preinstall 的 pnpm 拦截提示；
+- **Node 版本锚定 22**：`.nvmrc` 声明版本，依赖的 Node 兼容性由 lockfile 锁定与「依赖新增需先报告」把关；不开 `engine-strict`——它会在依赖解析阶段抢先报错，盖掉 preinstall 的 pnpm 拦截提示；
 - 包间依赖一律用 `workspace:*` 协议；
 - `packages/web-shared/` 下含 react / react-dom / antd 依赖的包，必须将其声明为 peerDependencies，由应用安装，禁止重复打包；
 - TypeScript strict 模式；代码风格遵循根 `.eslintrc.cjs`；
-- **业务代码现阶段无单元测试基础设施**，质量门禁为 lint + typecheck + build（见「命令与验证」），勿擅自引入测试框架（`scripts/` 约束体系脚本的行为单测用 node:test 内置 runner、零依赖，属约束体系自身，不在此限）；
+- **业务代码现阶段无单元测试基础设施**，质量门禁为 lint + typecheck + build（见「命令与验证」）；`scripts/` 约束体系脚本的行为单测统一用 vitest（根 devDependency），属约束体系自身，业务代码如需测试基础设施按「依赖新增需先报告」确认后引入；
 - **依赖新增需先报告**：发现需要新增依赖时，向开发者说明名称、用途与备选方案，获得确认后再添加；禁止擅自安装，也不得为避免确认而默默绕开或降级实现；
 - 代码注释、提交信息、PR 描述一律使用中文；
 - **文档同步义务**：技术栈、目录、命令、规则等任何使本文内容与现实不符的变更，AGENTS.md 必须随代码**同 PR 更新**，禁止留下过期描述；其他改动同步更新对应包的 README 即可。指向其他文档时只指文档本身、不枚举其章节内容（防目标文档调整后指针过期）；

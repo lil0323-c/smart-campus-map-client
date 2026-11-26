@@ -4,8 +4,7 @@
 // runChecks（产物重建 diff / SPEC 一致性）是重量级仓库检查，由 check:design 覆盖，不在此重复。
 // 运行：pnpm test:hooks（pre-commit 在约束体系文件变更时自动执行）
 import { spawnSync } from 'node:child_process';
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import { expect, test } from 'vitest';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -17,68 +16,68 @@ const ADAPTER = join(dirname(fileURLToPath(import.meta.url)), '../claude/design-
 const NONE = { tokens: false, build: false, dist: false, wrapper: false, spec: false, src: false };
 
 test('classify：design 源/产物/SPEC 各归其位', () => {
-  assert.deepEqual(classify('packages/design/tokens/tokens.json'), { ...NONE, tokens: true });
-  assert.deepEqual(classify('packages/design/tokens/build.mjs'), { ...NONE, build: true });
-  assert.deepEqual(classify('packages/web-shared/tokens/dist/index.css'), { ...NONE, dist: true });
-  assert.deepEqual(classify('packages/web-shared/tokens/scripts/build.mjs'), { ...NONE, wrapper: true });
-  assert.deepEqual(classify('packages/design/docs/DESIGN-SPEC.md'), { ...NONE, spec: true });
-  assert.deepEqual(classify('packages/design/docs/DESIGN-SPEC-APP.md'), { ...NONE, spec: true });
+  expect(classify('packages/design/tokens/tokens.json')).toEqual({ ...NONE, tokens: true });
+  expect(classify('packages/design/tokens/build.mjs')).toEqual({ ...NONE, build: true });
+  expect(classify('packages/web-shared/tokens/dist/index.css')).toEqual({ ...NONE, dist: true });
+  expect(classify('packages/web-shared/tokens/scripts/build.mjs')).toEqual({ ...NONE, wrapper: true });
+  expect(classify('packages/design/docs/DESIGN-SPEC.md')).toEqual({ ...NONE, spec: true });
+  expect(classify('packages/design/docs/DESIGN-SPEC-APP.md')).toEqual({ ...NONE, spec: true });
 });
 
 test('classify：src 识别（SCAN_DIRS 内 .ts/.tsx/.css/.less/.scss/.sass，扩展名大小写不敏感）', () => {
-  assert.deepEqual(classify('sites/web/src/App.tsx'), { ...NONE, src: true });
-  assert.deepEqual(classify('sites/admin/src/a.ts'), { ...NONE, src: true });
-  assert.deepEqual(classify('packages/web-shared/ui/src/a.css'), { ...NONE, src: true });
-  assert.deepEqual(classify('sites/web/src/a.less'), { ...NONE, src: true });
-  assert.deepEqual(classify('sites/web/src/a.scss'), { ...NONE, src: true });
-  assert.deepEqual(classify('sites/web/src/A.CSS'), { ...NONE, src: true }, '扩展名大小写');
-  assert.deepEqual(classify('sites/web/src/a.md'), NONE);
-  assert.deepEqual(classify('scripts/x.ts'), NONE, '不在 SCAN_DIRS 内');
-  assert.deepEqual(classify('README.md'), NONE);
+  expect(classify('sites/web/src/App.tsx')).toEqual({ ...NONE, src: true });
+  expect(classify('sites/admin/src/a.ts')).toEqual({ ...NONE, src: true });
+  expect(classify('packages/web-shared/ui/src/a.css')).toEqual({ ...NONE, src: true });
+  expect(classify('sites/web/src/a.less')).toEqual({ ...NONE, src: true });
+  expect(classify('sites/web/src/a.scss')).toEqual({ ...NONE, src: true });
+  expect(classify('sites/web/src/A.CSS'), '扩展名大小写').toEqual({ ...NONE, src: true });
+  expect(classify('sites/web/src/a.md')).toEqual(NONE);
+  expect(classify('scripts/x.ts'), '不在 SCAN_DIRS 内').toEqual(NONE);
+  expect(classify('README.md')).toEqual(NONE);
 });
 
 test('normalizeRel：cwd 前缀须带 / 边界，容忍尾斜杠', () => {
-  assert.equal(normalizeRel('/repo/packages/design/tokens/tokens.json', '/repo'), 'packages/design/tokens/tokens.json');
-  assert.equal(normalizeRel('/repo/packages/x.css', '/repo/'), 'packages/x.css', 'cwd 尾斜杠');
-  assert.equal(normalizeRel('/repo-other/x.css', '/repo'), '/repo-other/x.css', '兄弟前缀路径不误切');
-  assert.equal(normalizeRel('packages/x.css', '/repo'), 'packages/x.css', '相对路径原样');
+  expect(normalizeRel('/repo/packages/design/tokens/tokens.json', '/repo')).toBe('packages/design/tokens/tokens.json');
+  expect(normalizeRel('/repo/packages/x.css', '/repo/'), 'cwd 尾斜杠').toBe('packages/x.css');
+  expect(normalizeRel('/repo-other/x.css', '/repo'), '兄弟前缀路径不误切').toBe('/repo-other/x.css');
+  expect(normalizeRel('packages/x.css', '/repo'), '相对路径原样').toBe('packages/x.css');
 });
 
 test('extOf：取扩展名并小写化，无扩展名为空串', () => {
-  assert.equal(extOf('A.TSX'), '.tsx');
-  assert.equal(extOf('a.css'), '.css');
-  assert.equal(extOf('Makefile'), '');
+  expect(extOf('A.TSX')).toBe('.tsx');
+  expect(extOf('a.css')).toBe('.css');
+  expect(extOf('Makefile')).toBe('');
 });
 
 test('writtenContent：Write 的 content / Edit 的 new_string / MultiEdit 的 edits', () => {
-  assert.equal(writtenContent({ content: 'a' }), 'a');
-  assert.equal(writtenContent({ new_string: 'b' }), 'b');
-  assert.equal(writtenContent({ edits: [{ new_string: 'x' }, { new_string: 'y' }] }), 'x\ny');
-  assert.equal(writtenContent({}), '');
+  expect(writtenContent({ content: 'a' })).toBe('a');
+  expect(writtenContent({ new_string: 'b' })).toBe('b');
+  expect(writtenContent({ edits: [{ new_string: 'x' }, { new_string: 'y' }] })).toBe('x\ny');
+  expect(writtenContent({})).toBe('');
 });
 
 test('planPostEdit：无关文件 skip', () => {
-  assert.equal(planPostEdit({ input: { file_path: 'README.md', new_string: 'x' }, cwd: CWD }).action, 'skip');
-  assert.equal(planPostEdit({ input: {}, cwd: CWD }).action, 'skip');
-  assert.equal(planPostEdit({ input: undefined, cwd: CWD }).action, 'skip');
+  expect(planPostEdit({ input: { file_path: 'README.md', new_string: 'x' }, cwd: CWD }).action).toBe('skip');
+  expect(planPostEdit({ input: {}, cwd: CWD }).action).toBe('skip');
+  expect(planPostEdit({ input: undefined, cwd: CWD }).action).toBe('skip');
 });
 
 test('planPostEdit：design 源/产物文件 → run-checks 且 scope 正确', () => {
   const tokens = planPostEdit({ input: { file_path: 'packages/design/tokens/tokens.json' }, cwd: CWD });
-  assert.deepEqual(tokens, { action: 'run-checks', rel: 'packages/design/tokens/tokens.json', scope: { dist: true, spec: true } });
+  expect(tokens).toEqual({ action: 'run-checks', rel: 'packages/design/tokens/tokens.json', scope: { dist: true, spec: true } });
 
   const spec = planPostEdit({ input: { file_path: 'packages/design/docs/DESIGN-SPEC.md' }, cwd: CWD });
-  assert.deepEqual(spec.scope, { dist: false, spec: true });
+  expect(spec.scope).toEqual({ dist: false, spec: true });
 
   const dist = planPostEdit({ input: { file_path: 'packages/web-shared/tokens/dist/index.css' }, cwd: CWD });
-  assert.deepEqual(dist.scope, { dist: true, spec: false });
+  expect(dist.scope).toEqual({ dist: true, spec: false });
 
   const build = planPostEdit({ input: { file_path: 'packages/design/tokens/build.mjs' }, cwd: CWD });
-  assert.deepEqual(build.scope, { dist: true, spec: false });
+  expect(build.scope).toEqual({ dist: true, spec: false });
 
   // 绝对路径归一后同样触发
   const abs = planPostEdit({ input: { file_path: `${CWD}/packages/design/tokens/tokens.json` }, cwd: CWD });
-  assert.equal(abs.action, 'run-checks');
+  expect(abs.action).toBe('run-checks');
 });
 
 test('planPostEdit：src 写入颜色字面值 → report-colors；design-allow 豁免 / 无色值 → skip', () => {
@@ -86,21 +85,21 @@ test('planPostEdit：src 写入颜色字面值 → report-colors；design-allow 
     input: { file_path: 'sites/web/src/a.css', content: '.a { color: #ffffff; }' },
     cwd: CWD,
   });
-  assert.equal(hit.action, 'report-colors');
-  assert.equal(hit.rel, 'sites/web/src/a.css');
-  assert.ok(hit.violations.length > 0);
+  expect(hit.action).toBe('report-colors');
+  expect(hit.rel).toBe('sites/web/src/a.css');
+  expect(hit.violations.length > 0).toBeTruthy();
 
   const exempt = planPostEdit({
     input: { file_path: 'sites/web/src/a.css', content: '.a { color: #ffffff; } // design-allow' },
     cwd: CWD,
   });
-  assert.equal(exempt.action, 'skip');
+  expect(exempt.action).toBe('skip');
 
   const clean = planPostEdit({
     input: { file_path: 'sites/web/src/a.css', content: '.a { color: var(--campus-primary); }' },
     cwd: CWD,
   });
-  assert.equal(clean.action, 'skip');
+  expect(clean.action).toBe('skip');
 });
 
 // —— 协议层（子进程，claude adapter）——
@@ -116,24 +115,24 @@ const writeSrc = (content) => ({
 
 test('协议：无关文件秒退 exit 0 无输出', () => {
   const r = runHook({ tool_name: 'Edit', tool_input: { file_path: '/repo/README.md', new_string: 'x' }, cwd: '/repo' });
-  assert.equal(r.status, 0);
-  assert.equal(r.stdout, '');
-  assert.equal(r.stderr, '');
+  expect(r.status).toBe(0);
+  expect(r.stdout).toBe('');
+  expect(r.stderr).toBe('');
 });
 
 test('协议：src 写入颜色字面值 → exit 2 且 stderr 报告', () => {
   const r = runHook(writeSrc('.a { color: #ffffff; }'));
-  assert.equal(r.status, 2);
-  assert.match(r.stderr, /颜色字面值/);
-  assert.match(r.stderr, /规范修改流程/);
+  expect(r.status).toBe(2);
+  expect(r.stderr).toMatch(/颜色字面值/);
+  expect(r.stderr).toMatch(/规范修改流程/);
 });
 
 test('协议：// design-allow 行豁免 → exit 0', () => {
   const r = runHook(writeSrc('.a { color: #ffffff; } // design-allow'));
-  assert.equal(r.status, 0);
+  expect(r.status).toBe(0);
 });
 
 test('协议：畸形 JSON fail-open（exit 0 不阻塞）', () => {
   const r = spawnSync('node', [ADAPTER], { input: 'not a json', encoding: 'utf8' });
-  assert.equal(r.status, 0);
+  expect(r.status).toBe(0);
 });

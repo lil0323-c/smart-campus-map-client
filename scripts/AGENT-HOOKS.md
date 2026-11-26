@@ -43,7 +43,7 @@ scripts/agent/
 - **stdout 是自由文本**，宿主不解析 JSON，可打印诊断信息（adapter 打印解析出的 `subject`/`description`，便于确认取值来源）；
 - **必须 exit 0**：TaskCompleted 钩子 exit 2 会阻止任务被标记完成，因此脚本全程兜底 try/catch，通知失败只写 stderr，绝不阻塞钩子流程；
 - **stdin payload**：含 `task_subject` / `task_description` 等字段，不同任务来源（主会话任务 / 子 agent / 后台任务）结构可能不同，judge 的 `extractTaskInfo` 对 subject 与 description 分别多级取值；通知正文为「subject 已完成」+ 描述一行（描述缺失或与 subject 重复时省略）；
-- **跨平台链路**：macOS 优先 brew 原生 terminal-notifier（node-notifier 自带二进制为 Intel 版，无 Rosetta 的 M 系机器不可跑），失败兜底 osascript（系统自带，零安装）；Windows 用 node-notifier 自带 SnoreToast；Linux 用系统 notify-send。依赖 `node-notifier` 为根 devDependency，`pnpm install` 自动获得。
+- **跨平台链路**：macOS 用 node-notifier 自带 terminal-notifier（v12 起为 universal 二进制，x86_64 + arm64 通吃），失败兜底 osascript（系统自带，零安装）；Windows 用 node-notifier 自带 SnoreToast；Linux 用系统 notify-send。依赖 `node-notifier` 为根 devDependency，`pnpm install` 自动获得。
 
 ## 3. 钩子协议（adapter 如何与 Claude Code 通信）
 
