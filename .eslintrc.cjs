@@ -23,6 +23,33 @@ module.exports = {
       // CLI 脚本以 console 为正常输出手段
       files: ['scripts/**/*.mjs'],
       rules: { 'no-console': 'off' }
+    },
+    {
+      // 网络请求分工（防偏移）：业务代码禁止直接依赖 axios / fetch，
+      // RPC 一律走 services/core/request.ts，fetch 仅允许用于 services/core/sse.ts 的流式场景
+      files: ['sites/*/src/**/*.{ts,tsx}'],
+      rules: {
+        'no-restricted-imports': ['error', {
+          paths: [{
+            name: 'axios',
+            message: 'RPC 请求请使用 services/core/request.ts 导出的 get/post，不要直接依赖 axios'
+          }]
+        }],
+        'no-restricted-globals': ['error', {
+          name: 'fetch',
+          message: 'fetch 仅允许用于 services/core/sse.ts 的流式场景；RPC 请走 services/core/request.ts'
+        }]
+      }
+    },
+    {
+      // 白名单：RPC 底座是唯一直接依赖 axios 的文件
+      files: ['sites/*/src/services/core/request.ts'],
+      rules: { 'no-restricted-imports': 'off' }
+    },
+    {
+      // 白名单：SSE 流式底座是唯一直接使用 fetch 的文件
+      files: ['sites/*/src/services/core/sse.ts'],
+      rules: { 'no-restricted-globals': 'off' }
     }
   ],
   rules: {
