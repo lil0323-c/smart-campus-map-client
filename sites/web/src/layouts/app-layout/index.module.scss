@@ -1,0 +1,89 @@
+.layout {
+  min-height: 100vh;
+  background: var(--campus-color-bg-layout);
+}
+
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: var(--campus-z-navbar);
+  display: flex;
+  align-items: center;
+  gap: var(--campus-spacing-xl);
+  height: 64px; /* 页面骨架尺寸（DESIGN-SPEC 导航栏高度），无对应 token */
+  padding: 0 var(--campus-spacing-xl);
+  background: var(--campus-color-bg-container);
+  border-bottom: 1px solid var(--campus-color-divider);
+}
+
+.logo {
+  font-size: var(--campus-font-size-lg);
+  font-weight: 600;
+  color: var(--campus-color-primary);
+}
+
+.menu {
+  display: flex;
+  flex: 1;
+  gap: var(--campus-spacing-lg);
+}
+
+.item {
+  color: var(--campus-color-text-regular);
+
+  &:hover {
+    color: var(--campus-color-primary);
+  }
+}
+
+.active {
+  font-weight: 600;
+  color: var(--campus-color-primary);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--campus-spacing-sm);
+}
+
+.userBtn {
+  display: flex;
+  align-items: center;
+  gap: var(--campus-spacing-xs);
+  padding: 0;
+  font: inherit;
+  color: var(--campus-color-text-regular);
+  cursor: pointer;
+  background: none;
+  border: none;
+
+  &:hover {
+    color: var(--campus-color-primary);
+  }
+}
+
+.guestAvatar {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  cursor: pointer;
+  background: none;
+  border: none;
+
+  &:hover .guestAvatarText {
+    color: var(--campus-color-primary);
+  }
+}
+
+.guestAvatarText {
+  font-size: var(--campus-font-size-xs);
+  color: var(--campus-color-text-secondary);
+  background: var(--campus-color-bg-layout);
+}
+
+.content {
+  max-width: 1200px; /* 前台内容容器宽度（DESIGN-SPEC 页面容器），无对应 token */
+  margin: 0 auto;
+  padding: var(--campus-spacing-lg) var(--campus-spacing-xl);
+}

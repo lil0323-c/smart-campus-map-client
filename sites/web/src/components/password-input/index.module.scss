@@ -1,0 +1,47 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--campus-spacing-xs);
+}
+
+.strength {
+  display: flex;
+  align-items: center;
+  gap: var(--campus-spacing-xs);
+}
+
+.bar {
+  flex: 1;
+  height: 4px; /* 强度条高度为装饰性尺寸，无对应 token */
+  border-radius: var(--campus-radius-round);
+  background: var(--campus-color-border);
+}
+
+.bar[data-level='weak'] {
+  background: var(--campus-color-danger);
+}
+
+.bar[data-level='medium'] {
+  background: var(--campus-color-warning);
+}
+
+.bar[data-level='strong'] {
+  background: var(--campus-color-success);
+}
+
+.text {
+  font-size: var(--campus-font-size-xs);
+  color: var(--campus-color-text-secondary);
+}
+
+.text[data-level='weak'] {
+  color: var(--campus-color-danger);
+}
+
+.text[data-level='medium'] {
+  color: var(--campus-color-warning);
+}
+
+.text[data-level='strong'] {
+  color: var(--campus-color-success);
+}

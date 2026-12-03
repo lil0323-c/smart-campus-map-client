@@ -19,6 +19,14 @@ export interface LoginParams {
   client?: 'web' | 'android' | 'ios';
 }
 
+/** 修改密码参数（POST /api/auth/change-password） */
+export interface ChangePasswordParams {
+  /** 原密码 */
+  oldPassword: string;
+  /** 新密码，8-64 字符 */
+  newPassword: string;
+}
+
 /** 登录用户信息 */
 export interface AuthUser {
   /**
