@@ -1,7 +1,8 @@
 // 顶部导航栏：Logo + 主导航 + 登录态区（仅 AppLayout 使用，属布局内部件，不进 components）
-import { Avatar, Dropdown } from 'antd';
+import { Dropdown } from 'antd';
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
+import { Avatar } from '@smart-campus-map/web-ui';
 import { ChangePasswordModal } from '../../components/change-password-modal';
 import { useAuth } from '../../hooks/use-auth';
 import { useLoginModal } from '../../hooks/use-login-modal';
@@ -43,18 +44,14 @@ export function NavBar() {
             }}
           >
             <button type="button" className={styles.userBtn}>
-              <Avatar size={32} src={user.avatarUrl || undefined}>
-                {user.nickname.charAt(0)}
-              </Avatar>
+              <Avatar src={user.avatarUrl || undefined}>{user.nickname.charAt(0)}</Avatar>
               <span>{user.nickname}</span>
             </button>
           </Dropdown>
         ) : (
           // 未登录态：antd Avatar 字符型（自动缩放适配圆形容器）
           <button type="button" className={styles.guestAvatar} aria-label="登录" onClick={() => openLoginModal()}>
-            <Avatar size={32} className={styles.guestAvatarText}>
-              未登录
-            </Avatar>
+            <Avatar className={styles.guestAvatarText}>未登录</Avatar>
           </button>
         )}
       </div>

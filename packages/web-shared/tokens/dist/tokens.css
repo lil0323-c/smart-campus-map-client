@@ -107,4 +107,7 @@
   --campus-modal-width-lg: 900px;
   --campus-drawer-width-md: 600px;
   --campus-drawer-width-lg: 900px;
+  --campus-avatar-size-sm: 24px;
+  --campus-avatar-size-md: 32px;
+  --campus-avatar-size-lg: 80px;
 }

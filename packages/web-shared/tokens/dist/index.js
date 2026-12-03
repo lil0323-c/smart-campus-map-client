@@ -166,4 +166,9 @@ export const drawerWidth = {
   "md": 600,
   "lg": 900
 };
+export const avatarSize = {
+  "sm": 24,
+  "md": 32,
+  "lg": 80
+};
 export { campusTheme } from './theme.js';
