@@ -69,6 +69,8 @@ AI agent **禁止主动执行任何改写 git 状态或历史的命令**，包�
 
 **唯一例外：开发者在当前对话中明确指示执行某个具体命令时，才可执行那一个命令；执行完即恢复禁令，不连带执行其他 git 操作。**
 
+`git add` / `git commit` 已放开弹窗限制（`permissions.allow`，其余 git 写操作仍需确认），但仍受本条红线约束：仅开发者提出时执行，不主动操作。
+
 允许自由使用的只读命令：`git status`、`git log`、`git diff`、`git show`、`git branch --show-current` 等查询类操作。
 
 通用高危操作同样适用此例外原则：`rm -rf` 等不可逆删除，必须先向开发者说明影响范围并获得明确同意；`./dist`、`node_modules` 等可重建产物的常规清理不在此列。文件修改默认放开，不受本条限制。
@@ -96,7 +98,7 @@ AI agent **禁止主动执行任何改写 git 状态或历史的命令**，包�
 
 第 2 层通过 Claude Code 注册；未接入的其他工具不削弱底线（第 3、4 层兜底）：
 
-- **Claude Code**：`.claude/settings.json` 配置 `hooks.PreToolUse / PostToolUse / SessionStart / Stop / TaskCompleted`（前四处为同一套约束脚本，TaskCompleted 为任务完成系统通知脚本 `notify-task-completed.mjs`）+ `permissions.ask`（git 写操作 + 需确认文件；其余文件默认放开）+ `permissions.deny`（拦截 `.env` / `.env.local` / `.env.*.local` 的读取）。
+- **Claude Code**：`.claude/settings.json` 配置 `hooks.PreToolUse / PostToolUse / SessionStart / Stop / TaskCompleted`（前四处为同一套约束脚本，TaskCompleted 为任务完成系统通知脚本 `notify-task-completed.mjs`）+ `permissions.ask`（除 add / commit 外的 git 写操作 + 需确认文件；其余文件默认放开）+ `permissions.allow` 放开 `git add` / `git commit`（仍受「Git 操作红线」软约束）+ `permissions.deny`（拦截 `.env` / `.env.local` / `.env.*.local` 的读取）。
 - **需确认的文件**：`scripts/**/*.mjs（不含 .test.mjs）`、`.husky/`、`AGENTS.md`、`.claude/settings*.json`——即「AI 自身的约束规则与执法层」，Edit/Write 与命令行写这些路径，统一由 pre-tool-guard 钩子返回 ask 弹确认（任意权限模式下生效；permissions.ask 同名条目兜底，仅非 acceptEdits 模式有效）。其余文件（含 `.claude/` 下其他内容、`packages/design/`、`scripts/` 下的文档与 `.test.mjs`、工具链配置）默认放开，由机器校验与提交前 diff 把关。
 
 钩子机制详见 `scripts/AGENT-HOOKS.md`。

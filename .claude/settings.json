@@ -11,17 +11,17 @@
       "Bash(pnpm check:design:*)",
       "Bash(grep:*)",
       "Bash(rsync:*)",
-      "Bash(mkdir:*)"
+      "Bash(mkdir:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)"
     ],
     "ask": [
-      "Bash(git add:*)",
       "Bash(git am:*)",
       "Bash(git apply:*)",
       "Bash(git branch:*)",
       "Bash(git checkout:*)",
       "Bash(git cherry-pick:*)",
       "Bash(git clean:*)",
-      "Bash(git commit:*)",
       "Bash(git config:*)",
       "Bash(git filter-branch:*)",
       "Bash(git init:*)",
