@@ -23,7 +23,7 @@
 
 ## 图标
 
-- 图标统一经 `@smart-campus-map/web-icon` 的 Icon 组件消费（iconfont 源与更新流程见其 README）；禁止内联 SVG 图标、禁止引 `@ant-design/icons`；
+- 图标统一经 `@smart-campus-map/web-icon` 的 Icon 组件消费（iconfont 源与更新流程见其 README）；禁止内联 SVG 图标、禁止引 `@ant-design/icons`（ESLint 机械拦截，含 `packages/web-shared` 共享层）；
 - 图标命名：`icon-` 前缀 + 英文 kebab-case 语义名（如 `icon-user-circle`），同一图形多场景共用。
 
 ## 命名

@@ -25,19 +25,35 @@ module.exports = {
       rules: { 'no-console': 'off' }
     },
     {
-      // 网络请求分工（防偏移）：业务代码禁止直接依赖 axios / fetch，
-      // RPC 一律走 services/core/request.ts，fetch 仅允许用于 services/core/sse.ts 的流式场景
+      // 网络请求分工 + 图标收口（防偏移）：业务代码禁止直接依赖 axios / fetch / ant-design 图标，
+      // RPC 一律走 services/core/request.ts，fetch 仅允许用于 services/core/sse.ts 的流式场景，
+      // 图标一律用 @smart-campus-map/web-icon 的 Icon 组件
       files: ['sites/*/src/**/*.{ts,tsx}'],
       rules: {
         'no-restricted-imports': ['error', {
           paths: [{
             name: 'axios',
             message: 'RPC 请求请使用 services/core/request.ts 导出的 get/post，不要直接依赖 axios'
+          }, {
+            name: '@ant-design/icons',
+            message: '图标请使用 @smart-campus-map/web-icon 的 Icon 组件，不要直接依赖 ant-design 图标'
           }]
         }],
         'no-restricted-globals': ['error', {
           name: 'fetch',
           message: 'fetch 仅允许用于 services/core/sse.ts 的流式场景；RPC 请走 services/core/request.ts'
+        }]
+      }
+    },
+    {
+      // 图标收口（共享层同样适用）：web-ui / web-components 内也不得引 ant-design 图标
+      files: ['packages/web-shared/*/src/**/*.{ts,tsx}'],
+      rules: {
+        'no-restricted-imports': ['error', {
+          paths: [{
+            name: '@ant-design/icons',
+            message: '图标请使用 @smart-campus-map/web-icon 的 Icon 组件，不要直接依赖 ant-design 图标'
+          }]
         }]
       }
     },
