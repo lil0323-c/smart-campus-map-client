@@ -5,7 +5,6 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CampusProvider } from '@smart-campus-map/web-ui';
 import { AuthProvider } from '@/contexts/auth-context';
-import { USER_ROLE } from '@/enums/auth';
 import { register as registerApi } from '@/services/auth';
 import { RegisterPage } from '.';
 
@@ -35,16 +34,6 @@ function renderRegister() {
     </MemoryRouter>,
   );
 }
-
-const mockUser = {
-  id: '1',
-  username: 'tester',
-  nickname: '测试者',
-  avatarUrl: '',
-  bio: '',
-  role: USER_ROLE.USER,
-  status: 1 as const,
-};
 
 async function fillBaseForm() {
   await userEvent.type(screen.getByPlaceholderText('3-50 个字符，唯一'), 'tester');
@@ -78,12 +67,8 @@ describe('RegisterPage', () => {
   });
 
   it('注册成功跳登录页并预填账号', async () => {
-    vi.mocked(registerApi).mockResolvedValue({
-      accessToken: 'token-1',
-      tokenType: 'Bearer',
-      expiresIn: 3600,
-      user: mockUser,
-    });
+    // 注册接口 data 为空（不自动登录），成功即跳登录页
+    vi.mocked(registerApi).mockResolvedValue(undefined);
     renderRegister();
     await fillBaseForm();
     await userEvent.type(screen.getByPlaceholderText('请再次输入密码'), 'abcd1234');

@@ -36,7 +36,7 @@ export function LoginModal({ open, options, onClose }: LoginModalProps) {
     try {
       await login(values);
       notify.success('登录成功');
-      onClose();
+      handleClose();
       options?.onSuccess?.();
     } catch {
       // 失败提示由 request 层统一弹出（后端返回「用户名或密码错误」），弹窗保持打开
@@ -45,12 +45,19 @@ export function LoginModal({ open, options, onClose }: LoginModalProps) {
     }
   };
 
+  // 所有关闭出口统一重置表单：destroyOnHidden 只销毁弹窗内 DOM，组件实例常驻，
+  // Form store 不重置会带着旧值重开
+  const handleClose = () => {
+    form.resetFields();
+    onClose();
+  };
+
   return (
     <Modal
       title="登录"
       open={open}
       footer={null}
-      onCancel={onClose}
+      onCancel={handleClose}
       destroyOnHidden
       width="var(--campus-modal-width-sm)"
       styles={{ header: { textAlign: 'center' } }}
@@ -73,7 +80,7 @@ export function LoginModal({ open, options, onClose }: LoginModalProps) {
       </Form>
       <div className={styles.registerRow}>
         没有账号？
-        <Link to="/register" onClick={onClose}>
+        <Link to="/register" onClick={handleClose}>
           注册账号
         </Link>
       </div>

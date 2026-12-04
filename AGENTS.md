@@ -45,7 +45,7 @@ pnpm build             # 生产构建（tokens → web → admin）
 - TypeScript strict 模式；代码风格遵循根 `.eslintrc.cjs`；
 - **测试基建**：`scripts/` 约束体系脚本的行为单测统一用 vitest（根命令 `test:hooks`），属约束体系自身；sites/web 已建立业务测试基建（vitest + jsdom + Testing Library，根命令 `test:web`）；其他子站/包如需测试基础设施按「依赖新增需先报告」确认后引入；
 - **依赖新增需先报告**：发现需要新增依赖时，向开发者说明名称、用途与备选方案，获得确认后再添加；禁止擅自安装，也不得为避免确认而默默绕开或降级实现；
-- **网络请求分工**：RPC 接口一律经 `services/core/request.ts`（axios 封装：token 注入 / 信封解包 / 401 处理 / 统一错误提示）；`fetch` 仅允许出现在 `services/core/sse.ts`（流式场景专用）。ESLint 已机械拦截越界引用（根 `.eslintrc.cjs`）；确需新增例外时先修订本条约定再放行；
+- **网络请求分工**：RPC 接口一律经 `services/core/request.ts`（axios 封装：token 注入 / 信封解包 / 401 处理 / 统一错误提示）；401 先经注入的刷新器静默刷新 access token 并重放原请求（刷新器由 AuthProvider 注入，core 不反向依赖业务域），刷新失败才走未授权出口；`fetch` 仅允许出现在 `services/core/sse.ts`（流式场景专用）。ESLint 已机械拦截越界引用（根 `.eslintrc.cjs`）；确需新增例外时先修订本条约定再放行；
 - **图标**：sites 下图标统一以 iconfont 为准（细则见 `sites/AGENTS.md`）；
 - 代码注释、提交信息、PR 描述一律使用中文；
 - **文档同步义务**：技术栈、目录、命令、规则等任何使本文内容与现实不符的变更，AGENTS.md 必须随代码**同 PR 更新**，禁止留下过期描述；其他改动同步更新对应包的 README 即可。指向其他文档时只指文档本身、不枚举其章节内容（防目标文档调整后指针过期）；

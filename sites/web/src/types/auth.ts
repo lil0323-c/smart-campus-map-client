@@ -50,7 +50,7 @@ export interface AuthUser {
   status: 0 | 1;
 }
 
-/** 登录/注册结果（注册成功即视为登录） */
+/** 登录/刷新令牌结果（同构 LoginVO，返回新 token 与用户信息；注册不返回，仅登录与刷新） */
 export interface LoginResult {
   /** 访问令牌 */
   accessToken: string;

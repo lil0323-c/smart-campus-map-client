@@ -1,4 +1,5 @@
 // 修改密码弹窗测试：先校验后二次确认（校验失败不弹确认框）、确认后提交、成功清态并弹登录弹窗
+import { useState } from 'react';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
@@ -100,5 +101,37 @@ describe('ChangePasswordModal', () => {
     // antd 按钮两个汉字间有自动空格
     await userEvent.click(confirmDialog().getByRole('button', { name: /取\s*消/ }));
     expect(changePasswordApi).not.toHaveBeenCalled();
+  });
+
+  it('关闭后重开表单已重置（不残留上次输入）', async () => {
+    // 带开关的宿主：模拟真实使用中关闭后再打开
+    function Harness() {
+      const [open, setOpen] = useState(true);
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            打开
+          </button>
+          <ChangePasswordModal open={open} onClose={() => setOpen(false)} />
+        </>
+      );
+    }
+    render(
+      <MemoryRouter>
+        <CampusProvider>
+          <AuthProvider>
+            <LoginModalProvider>
+              <Harness />
+            </LoginModalProvider>
+          </AuthProvider>
+        </CampusProvider>
+      </MemoryRouter>,
+    );
+    await userEvent.type(screen.getByPlaceholderText('请输入旧密码'), 'abc12345');
+    // antd 按钮两个汉字间有自动空格
+    await userEvent.click(screen.getByRole('button', { name: /取\s*消/ }));
+
+    await userEvent.click(screen.getByRole('button', { name: '打开' }));
+    expect(await screen.findByPlaceholderText('请输入旧密码')).toHaveValue('');
   });
 });

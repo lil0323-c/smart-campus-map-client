@@ -1,5 +1,6 @@
 // RPC 网络底座：全站唯一的 axios 封装（ESLint 已拦截其他文件直接 import axios）。
-// 职责：baseURL/超时、Authorization 注入、ApiResponse 信封解包、401 处理、统一错误提示。
+// 职责：baseURL/超时、Authorization 注入、ApiResponse 信封解包、401 处理（先静默刷新 access token
+// 并重放原请求，刷新失败才走未授权出口）、统一错误提示。
 // 分层约定：core/ 碰网络，业务域（services/*.ts）碰 core/，页面碰业务域。
 // fetch 仅允许出现在 core/sse.ts（流式场景），RPC 一律走本文件。
 import axios from 'axios';
@@ -10,6 +11,8 @@ declare module 'axios' {
   interface AxiosRequestConfig {
     /** 失败时是否弹全局错误提示，默认 true；调用方自定义失败 UI 时传 false（如聊天发送） */
     showError?: boolean;
+    /** 跳过 401 静默刷新（刷新请求自身与已重放过的请求带此标记，防循环） */
+    skipAuthRefresh?: boolean;
   }
 }
 
@@ -57,6 +60,29 @@ let onUnauthorized: () => void = () => {
 
 export function setUnauthorizedHandler(fn: () => void): void {
   onUnauthorized = fn;
+}
+
+// ---- access token 静默刷新（401 时先刷新再重放原请求；刷新器由应用层注入，core 不反向依赖业务域） ----
+
+/** 刷新器：返回新的 access token（token 写入由本层统一负责，注入方只负责调接口与同步登录态） */
+let tokenRefresher: (() => Promise<string>) | null = null;
+/** 单飞：并发 401 共享同一次刷新，避免刷新风暴 */
+let refreshPromise: Promise<string> | null = null;
+
+export function setTokenRefresher(fn: () => Promise<string>): void {
+  tokenRefresher = fn;
+}
+
+function refreshAccessToken(): Promise<string> {
+  if (!refreshPromise) {
+    if (!tokenRefresher) {
+      return Promise.reject(new Error('未注入 token 刷新器'));
+    }
+    refreshPromise = tokenRefresher().finally(() => {
+      refreshPromise = null;
+    });
+  }
+  return refreshPromise;
 }
 
 // ---- axios 单实例 ----
@@ -107,23 +133,41 @@ instance.interceptors.response.use(
     maybeNotify(response.config, apiError.message);
     return Promise.reject(apiError);
   },
-  (error: unknown) => {
+  async (error: unknown) => {
     // 主动取消不算失败，原样抛出由调用方处理，不弹提示
     if (axios.isCancel(error)) {
       return Promise.reject(error);
     }
     const axiosError = error as AxiosError;
     const { code, message } = extractError(axiosError);
-    maybeNotify(axiosError.config, message);
+    const config = axiosError.config;
     if (axiosError.response?.status === 401) {
+      // 401 不弹错误 Toast：统一由未授权出口（清态 + 登录弹窗）向用户解释。
+      // 有会话（token 在）才尝试静默刷新；游客 401 是操作未授权，直接走出口，不白发刷新请求
+      if (config && !config.skipAuthRefresh && getToken()) {
+        const refresh = refreshAccessToken();
+        try {
+          setToken(await refresh);
+          config.skipAuthRefresh = true;
+          return instance(config);
+        } catch {
+          // 刷新失败落入未授权出口
+        }
+      }
+      // 出口幂等（清态 + 弹窗均为可重复执行），并发去重在弹窗层（openLoginModal 已打开时不重复设置）
       onUnauthorized();
+      return Promise.reject(new ApiError(code, message));
     }
+    maybeNotify(config, message);
     return Promise.reject(new ApiError(code, message));
   },
 );
 
 /** 业务调用的请求选项（只暴露需要的配置，收敛使用面） */
-export type RequestOptions = Pick<AxiosRequestConfig, 'params' | 'signal' | 'timeout' | 'showError'>;
+export type RequestOptions = Pick<
+  AxiosRequestConfig,
+  'params' | 'signal' | 'timeout' | 'showError' | 'skipAuthRefresh'
+>;
 
 // 拦截器已解包信封，实例方法的真实返回是 data 本体，这里用断言对齐类型
 export function get<T>(url: string, options?: RequestOptions): Promise<T> {

@@ -1,11 +1,11 @@
 // 登录态 Provider：持有用户信息，封装登录/退出/改密动作。
 // token 存取在 core/request 层（Authorization 头配套），用户信息随登录态持久化到 localStorage。
 // 401 出口由 login-modal-context 注册（清态 + 弹登录弹窗），页面不做登录限制。
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import * as authService from '@/services/auth';
-import { clearToken, setToken } from '@/services/core/request';
+import { clearToken, setToken, setTokenRefresher } from '@/services/core/request';
 import type { AuthUser, ChangePasswordParams, LoginParams } from '@/types/auth';
 import { AuthContext } from './context';
 
@@ -29,6 +29,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     clearToken();
     localStorage.removeItem(USER_STORAGE_KEY);
     setUser(null);
+  }, []);
+
+  // 注入 token 刷新器（core 不反向依赖业务域）：刷新成功后同步最新用户信息，
+  // token 写入由 core 拿到返回的新 token 后统一负责
+  useEffect(() => {
+    setTokenRefresher(async () => {
+      const result = await authService.refresh();
+      localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(result.user));
+      setUser(result.user);
+      return result.accessToken;
+    });
   }, []);
 
   const login = useCallback(async (params: LoginParams) => {

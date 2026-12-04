@@ -29,13 +29,20 @@ export function ChangePasswordModal({ open, onClose }: ChangePasswordModalProps)
     try {
       await changePassword({ oldPassword: values.oldPassword, newPassword: values.newPassword });
       message.success('密码已修改，请重新登录');
-      onClose();
+      handleClose();
       openLoginModal({ message: '密码已修改，请重新登录' });
     } catch {
       // 失败提示由 request 层统一弹出，弹窗保持打开
     } finally {
       setSubmitting(false);
     }
+  };
+
+  // 所有关闭出口统一重置表单：destroyOnHidden 只销毁弹窗内 DOM，组件实例常驻，
+  // Form store 不重置会带着旧值重开
+  const handleClose = () => {
+    form.resetFields();
+    onClose();
   };
 
   // 先校验表单，通过后才弹二次确认（明确告知修改成功后清空登录态的后果）；
@@ -66,7 +73,7 @@ export function ChangePasswordModal({ open, onClose }: ChangePasswordModalProps)
       width="var(--campus-modal-width-sm)"
       styles={{ header: { textAlign: 'center' } }}
       onOk={handleOk}
-      onCancel={onClose}
+      onCancel={handleClose}
     >
       <Form form={form} layout="vertical">
         <Form.Item name="oldPassword" label="旧密码" rules={[{ required: true, message: '请输入旧密码' }]}>
