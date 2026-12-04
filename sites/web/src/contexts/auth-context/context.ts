@@ -1,6 +1,6 @@
 // 登录态上下文定义（与 Provider 分文件：非组件文件，避免 react-refresh 规则告警）
 import { createContext } from 'react';
-import type { AuthUser, ChangePasswordParams, LoginParams } from '../../types/auth';
+import type { AuthUser, ChangePasswordParams, LoginParams } from '@/types/auth';
 
 /** 登录态上下文：user 为 null 表示未登录 */
 export interface AuthContextValue {

@@ -6,7 +6,7 @@ web 端图标包：iconfont 源（SVG symbol）+ Icon 组件，是全站（sites
 
 图标唯一源头是 iconfont.cn 平台项目（SmartCampusMap，图标前缀 `icon-`）：
 
-1. 在平台项目内新增图标（Font Class 命名：`icon-` 前缀 + 英文 kebab-case 语义名，如 `icon-user-circle`）；
+1. 在平台项目内新增图标（Font Class 命名：`icon-` 前缀 + 英文 kebab-case 语义名，如 `icon-logout`）；
 2. 项目页选 **Symbol** 方式下载代码，取其中 `iconfont.js`；
 3. 整文件替换 `src/iconfont.ts`（保留文件头的生成物说明与 eslint-disable 注释），禁止手工编辑图标内容。
 
@@ -17,7 +17,7 @@ web 端图标包：iconfont 源（SVG symbol）+ Icon 组件，是全站（sites
 ```tsx
 import { Icon } from '@smart-campus-map/web-icon';
 
-<Icon name="user-circle" size={16} />
+<Icon name="logout" size={16} />
 ```
 
 - 单色图标颜色跟随 `currentColor`，由外层文字颜色/token 控制；

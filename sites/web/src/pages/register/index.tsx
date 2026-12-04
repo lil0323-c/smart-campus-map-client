@@ -2,11 +2,11 @@
 import { App as AntdApp, Button, Form, Input } from 'antd';
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { PasswordInput } from '../../components/password-input';
-import { useAuth } from '../../hooks/use-auth';
-import { AuthCardLayout } from '../../layouts/auth-card-layout';
-import { register } from '../../services/auth';
-import { isValidPassword } from '../../utils/password';
+import { PasswordInput } from '@/components/password-input';
+import { useAuth } from '@/hooks/use-auth';
+import { AuthCardLayout } from '@/layouts/auth-card-layout';
+import { register } from '@/services/auth';
+import { isValidPassword } from '@/utils/password';
 
 interface RegisterFormValues {
   username: string;
@@ -36,7 +36,8 @@ export function RegisterPage() {
         password: values.password,
       });
       message.success('注册成功，请登录');
-      navigate(`/login?username=${encodeURIComponent(values.username)}`);
+      // 认证页互切用 replace：历史栈只占一个槽位，「返回上一页」直接退出认证流程
+      navigate(`/login?username=${encodeURIComponent(values.username)}`, { replace: true });
     } catch {
       // 失败提示由 request 层统一弹出
     } finally {
@@ -45,7 +46,15 @@ export function RegisterPage() {
   };
 
   return (
-    <AuthCardLayout title="注册" footer={<Link to="/login">已有账号，去登录</Link>}>
+    <AuthCardLayout
+      title="注册"
+      footer={
+        // 认证页互切用 replace：历史栈只占一个槽位，「返回上一页」直接退出认证流程
+        <Link to="/login" replace>
+          已有账号，去登录
+        </Link>
+      }
+    >
       <Form form={form} layout="vertical" onFinish={(values) => void handleFinish(values)}>
         <Form.Item
           name="username"

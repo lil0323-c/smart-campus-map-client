@@ -1,6 +1,6 @@
 // 读取登录弹窗上下文；必须在 LoginModalProvider 内使用
 import { useContext } from 'react';
-import { LoginModalContext } from '../contexts/login-modal-context/context';
+import { LoginModalContext } from '@/contexts/login-modal-context/context';
 
 export function useLoginModal() {
   const ctx = useContext(LoginModalContext);

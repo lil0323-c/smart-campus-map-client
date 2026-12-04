@@ -2,7 +2,7 @@
 // 经 services/core/request.ts 发出：统一 token 注入、信封解包、错误提示。
 // 请求经 vite.config.ts 的 /api 代理转发到后端（默认 http://localhost:8080）。
 import { post } from './core/request';
-import type { ChangePasswordParams, LoginParams, LoginResult, RegisterParams } from '../types/auth';
+import type { ChangePasswordParams, LoginParams, LoginResult, RegisterParams } from '@/types/auth';
 
 /** 注册（成功即登录，返回 token 与用户信息） */
 export function register(params: RegisterParams): Promise<LoginResult> {

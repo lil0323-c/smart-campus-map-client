@@ -1,8 +1,8 @@
 // 带强度提示的密码输入框（注册、修改密码共用）。
 // 遵循 antd Form 受控协议（value/onChange），可直接作为 Form.Item 的子控件。
 import { Input } from 'antd';
-import { passwordStrength } from '../../utils/password';
-import type { PasswordStrength } from '../../utils/password';
+import { passwordStrength } from '@/utils/password';
+import type { PasswordStrength } from '@/utils/password';
 import styles from './index.module.scss';
 
 const STRENGTH_TEXT: Record<PasswordStrength, string> = {

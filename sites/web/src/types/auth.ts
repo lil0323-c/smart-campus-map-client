@@ -1,5 +1,6 @@
 // 认证域类型定义
 // 来源：后端 OpenAPI（Apifox 导出，servers: http://localhost:8080），接口前缀 /api/auth
+import type { UserRole } from '@/enums/auth';
 
 /** 注册参数（POST /api/auth/register） */
 export interface RegisterParams {
@@ -18,6 +19,7 @@ export interface LoginParams {
   /** 客户端类型，不传默认 web */
   client?: 'web' | 'android' | 'ios';
 }
+
 
 /** 修改密码参数（POST /api/auth/change-password） */
 export interface ChangePasswordParams {
@@ -42,8 +44,8 @@ export interface AuthUser {
   avatarUrl: string;
   /** 个人简介 */
   bio: string;
-  /** 角色：1-普通用户 2-管理员 3-超级管理员 */
-  role: number;
+  /** 角色（取值见 enums/auth.ts 的 USER_ROLE） */
+  role: UserRole;
   /** 状态：0-禁用 1-正常 */
   status: 0 | 1;
 }

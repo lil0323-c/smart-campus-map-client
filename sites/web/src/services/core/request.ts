@@ -4,7 +4,7 @@
 // fetch 仅允许出现在 core/sse.ts（流式场景），RPC 一律走本文件。
 import axios from 'axios';
 import type { AxiosError, AxiosRequestConfig } from 'axios';
-import type { ApiResponse } from '../../types/api';
+import type { ApiResponse } from '@/types/api';
 
 declare module 'axios' {
   interface AxiosRequestConfig {

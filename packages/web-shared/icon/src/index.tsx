@@ -1,5 +1,5 @@
 // iconfont 图标组件（SVG symbol 方式）。
-// - name 为 iconfont 项目中的图标名（不含 icon- 前缀），如 name="user-circle" 对应 #icon-user-circle；
+// - name 为 iconfont 项目中的图标名（不含 icon- 前缀），如 name="logout" 对应 #icon-logout；
 // - 单色图标颜色跟随 currentColor，由外层文字颜色/token 控制；多色图标保留原色。
 import type { CSSProperties } from 'react';
 import './iconfont';

@@ -1,5 +1,5 @@
 import { useContext } from 'react';
-import { AuthContext } from '../contexts/auth-context/context';
+import { AuthContext } from '@/contexts/auth-context/context';
 
 /** 读取登录态（user / login / logout / changePassword），必须在 AuthProvider 内使用 */
 export function useAuth() {

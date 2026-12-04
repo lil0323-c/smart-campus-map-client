@@ -73,6 +73,7 @@
 
   &:hover .guestAvatarText {
     color: var(--campus-color-primary);
+    background: var(--campus-color-primary-bg);
   }
 }
 
@@ -80,6 +81,9 @@
   font-size: var(--campus-font-size-xs);
   color: var(--campus-color-text-secondary);
   background: var(--campus-color-bg-layout);
+  transition:
+    color var(--campus-motion-duration-base) var(--campus-motion-ease),
+    background var(--campus-motion-duration-base) var(--campus-motion-ease);
 }
 
 .content {

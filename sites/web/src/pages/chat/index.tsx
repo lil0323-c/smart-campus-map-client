@@ -1,7 +1,7 @@
 // 占位 AI 对话页：游客可正常浏览，发送消息等需登录的操作触发登录弹窗；页面本体随后续模块实现
 import { Button, Typography } from 'antd';
-import { useAuth } from '../../hooks/use-auth';
-import { useLoginModal } from '../../hooks/use-login-modal';
+import { useAuth } from '@/hooks/use-auth';
+import { useLoginModal } from '@/hooks/use-login-modal';
 import styles from './index.module.scss';
 
 export function ChatPage() {

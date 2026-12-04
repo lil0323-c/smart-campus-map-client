@@ -4,3 +4,10 @@ body,
   height: 100%;
   margin: 0;
 }
+
+/* 全局 border-box：避免 padding/border 撑破容器高度（如 min-height 100vh + padding 产生滚动条） */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}

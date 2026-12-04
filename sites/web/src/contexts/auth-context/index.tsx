@@ -4,9 +4,9 @@
 import { useCallback, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
-import * as authService from '../../services/auth';
-import { clearToken, setToken } from '../../services/core/request';
-import type { AuthUser, ChangePasswordParams, LoginParams } from '../../types/auth';
+import * as authService from '@/services/auth';
+import { clearToken, setToken } from '@/services/core/request';
+import type { AuthUser, ChangePasswordParams, LoginParams } from '@/types/auth';
 import { AuthContext } from './context';
 
 const USER_STORAGE_KEY = 'campus:web:user';

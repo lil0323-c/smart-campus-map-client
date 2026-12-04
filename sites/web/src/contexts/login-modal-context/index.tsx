@@ -2,10 +2,10 @@
 // 401 出口也在此注册：接口报凭证失效时清登录态并弹窗提示重新登录（页面不做登录限制，不整页跳转）。
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import { LoginModal } from '../../components/login-modal';
-import type { LoginModalOptions } from '../../components/login-modal';
-import { useAuth } from '../../hooks/use-auth';
-import { setUnauthorizedHandler } from '../../services/core/request';
+import { LoginModal } from '@/components/login-modal';
+import type { LoginModalOptions } from '@/components/login-modal';
+import { useAuth } from '@/hooks/use-auth';
+import { setUnauthorizedHandler } from '@/services/core/request';
 import { LoginModalContext } from './context';
 
 interface ModalState {

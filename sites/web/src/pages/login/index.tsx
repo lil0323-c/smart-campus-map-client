@@ -2,8 +2,8 @@
 import { Button, Form, Input } from 'antd';
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
-import { useAuth } from '../../hooks/use-auth';
-import { AuthCardLayout } from '../../layouts/auth-card-layout';
+import { useAuth } from '@/hooks/use-auth';
+import { AuthCardLayout } from '@/layouts/auth-card-layout';
 
 interface LoginFormValues {
   username: string;
@@ -44,7 +44,15 @@ export function LoginPage() {
   };
 
   return (
-    <AuthCardLayout title="登录" footer={<Link to="/register">注册账号</Link>}>
+    <AuthCardLayout
+      title="登录"
+      footer={
+        // 认证页互切用 replace：历史栈只占一个槽位，「返回上一页」直接退出认证流程
+        <Link to="/register" replace>
+          注册账号
+        </Link>
+      }
+    >
       <Form form={form} layout="vertical" onFinish={(values) => void handleFinish(values)}>
         <Form.Item name="username" label="用户名" rules={[{ required: true, message: '请输入用户名' }]}>
           <Input placeholder="请输入用户名" autoComplete="username" />

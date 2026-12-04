@@ -3,7 +3,7 @@
 import { App as AntdApp, Button, Form, Input, Modal, Typography } from 'antd';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useAuth } from '../../hooks/use-auth';
+import { useAuth } from '@/hooks/use-auth';
 import styles from './index.module.scss';
 
 interface LoginFormValues {
@@ -53,6 +53,7 @@ export function LoginModal({ open, options, onClose }: LoginModalProps) {
       onCancel={onClose}
       destroyOnHidden
       width="var(--campus-modal-width-sm)"
+      styles={{ header: { textAlign: 'center' } }}
     >
       {options?.message && (
         <Typography.Text type="warning" className={styles.hint}>

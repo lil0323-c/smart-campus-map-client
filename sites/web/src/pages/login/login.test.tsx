@@ -4,11 +4,12 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CampusProvider } from '@smart-campus-map/web-ui';
-import { AuthProvider } from '../../contexts/auth-context';
-import { login as loginApi } from '../../services/auth';
+import { AuthProvider } from '@/contexts/auth-context';
+import { USER_ROLE } from '@/enums/auth';
+import { login as loginApi } from '@/services/auth';
 import { LoginPage } from '.';
 
-vi.mock('../../services/auth', () => ({
+vi.mock('@/services/auth', () => ({
   login: vi.fn(),
   register: vi.fn(),
   logout: vi.fn(),
@@ -36,7 +37,7 @@ const mockUser = {
   nickname: '测试者',
   avatarUrl: '',
   bio: '',
-  role: 1,
+  role: USER_ROLE.USER,
   status: 1 as const,
 };
 
