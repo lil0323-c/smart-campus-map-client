@@ -103,4 +103,18 @@ describe('LoginModal', () => {
     expect(onSuccess).not.toHaveBeenCalled();
     expect(localStorage.getItem('campus:web:token')).toBeNull();
   });
+
+  it('关闭后重开表单已重置（不残留上次输入）', async () => {
+    renderModal();
+    await userEvent.click(screen.getByRole('button', { name: '触发操作' }));
+    await userEvent.type(await screen.findByPlaceholderText('请输入用户名'), 'tester');
+
+    // antd 关闭按钮无可用无障碍名，按类名取（实现细节，仅限此一处）
+    await userEvent.click(document.querySelector('.ant-modal-close') as HTMLElement);
+    // 重开
+    await userEvent.click(screen.getByRole('button', { name: '触发操作' }));
+
+    expect(await screen.findByPlaceholderText('请输入用户名')).toHaveValue('');
+    expect(screen.getByPlaceholderText('请输入密码')).toHaveValue('');
+  });
 });
