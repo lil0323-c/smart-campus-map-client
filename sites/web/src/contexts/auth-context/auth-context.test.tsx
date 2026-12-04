@@ -1,11 +1,16 @@
-// AuthProvider 单测：登录写态、退出/改密的清态分支、localStorage 水合容错
-import { render, screen } from '@testing-library/react';
+// AuthProvider 单测：登录写态、退出/改密的清态分支、localStorage 水合容错、token 刷新器接线
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { USER_ROLE } from '@/enums/auth';
 import { useAuth } from '@/hooks/use-auth';
-import { changePassword as changePasswordApi, login as loginApi, logout as logoutApi } from '@/services/auth';
+import {
+  changePassword as changePasswordApi,
+  login as loginApi,
+  logout as logoutApi,
+  refresh as refreshApi,
+} from '@/services/auth';
 import { AuthProvider } from '.';
 
 vi.mock('@/services/auth', () => ({
@@ -13,7 +18,20 @@ vi.mock('@/services/auth', () => ({
   register: vi.fn(),
   logout: vi.fn(),
   changePassword: vi.fn(),
+  refresh: vi.fn(),
 }));
+
+// 捕获注入 core 的 token 刷新器，其余导出保持真实实现（token 存取走 localStorage）
+const holder = vi.hoisted(() => ({ refresher: undefined as (() => Promise<string>) | undefined }));
+vi.mock('@/services/core/request', async (importActual) => {
+  const actual = await importActual<Record<string, unknown>>();
+  return {
+    ...actual,
+    setTokenRefresher: (fn: () => Promise<string>) => {
+      holder.refresher = fn;
+    },
+  };
+});
 
 const mockUser = {
   id: '1',
@@ -71,6 +89,7 @@ describe('AuthProvider', () => {
     vi.mocked(loginApi).mockReset();
     vi.mocked(logoutApi).mockReset();
     vi.mocked(changePasswordApi).mockReset();
+    vi.mocked(refreshApi).mockReset();
   });
 
   it('登录成功写入 token 与用户信息', async () => {
@@ -128,5 +147,27 @@ describe('AuthProvider', () => {
     localStorage.setItem('campus:web:user', '{oops');
     renderAuth();
     expect(screen.getByText('未登录')).toBeInTheDocument();
+  });
+
+  it('token 刷新器接线：刷新成功同步最新用户信息并返回新 token', async () => {
+    const refreshedUser = { ...mockUser, nickname: '新昵称' };
+    vi.mocked(refreshApi).mockResolvedValue({
+      accessToken: 'token-2',
+      tokenType: 'Bearer',
+      expiresIn: 3600,
+      user: refreshedUser,
+    });
+    renderAuth();
+    expect(holder.refresher).toBeDefined();
+
+    let token = '';
+    await act(async () => {
+      token = await holder.refresher!();
+    });
+
+    expect(refreshApi).toHaveBeenCalledTimes(1);
+    expect(token).toBe('token-2');
+    expect(await screen.findByText('新昵称')).toBeInTheDocument();
+    expect(localStorage.getItem('campus:web:user')).toBe(JSON.stringify(refreshedUser));
   });
 });

@@ -107,4 +107,27 @@ describe('LoginModalProvider', () => {
     expect(localStorage.getItem('campus:web:token')).toBeNull();
     expect(localStorage.getItem('campus:web:user')).toBeNull();
   });
+
+  it('游客态 401 弹登录弹窗但不带过期文案', async () => {
+    renderProvider();
+    act(() => holder.unauthorized?.());
+
+    // 弹窗打开、无「登录已过期」提示（游客本就没有会话）
+    expect(await screen.findByPlaceholderText('请输入用户名')).toBeInTheDocument();
+    expect(screen.queryByText('登录已过期，请重新登录')).not.toBeInTheDocument();
+  });
+
+  it('出口并发触发只保留一个弹窗（去重收口在弹窗层）', async () => {
+    localStorage.setItem('campus:web:token', 'token-1');
+    renderProvider();
+
+    // 模拟并发 401：出口被连续触发多次
+    act(() => {
+      holder.unauthorized?.();
+      holder.unauthorized?.();
+    });
+
+    expect(await screen.findByText('登录已过期，请重新登录')).toBeInTheDocument();
+    expect(screen.getAllByRole('dialog')).toHaveLength(1);
+  });
 });
