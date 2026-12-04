@@ -33,3 +33,6 @@ class ResizeObserverMock {
 if (!window.ResizeObserver) {
   window.ResizeObserver = ResizeObserverMock as unknown as typeof ResizeObserver;
 }
+
+// iconfont 生成物加载时取页面最后一个 <script> 读属性，jsdom 默认无 script 标签会抛错，补一个占位
+document.head.appendChild(document.createElement('script'));
