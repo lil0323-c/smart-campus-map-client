@@ -25,9 +25,9 @@ module.exports = {
       rules: { 'no-console': 'off' }
     },
     {
-      // 网络请求分工 + 图标收口（防偏移）：业务代码禁止直接依赖 axios / fetch / ant-design 图标，
+      // 网络请求分工 + 图标收口 + 导入路径（防偏移）：业务代码禁止直接依赖 axios / fetch / ant-design 图标，
       // RPC 一律走 services/core/request.ts，fetch 仅允许用于 services/core/sse.ts 的流式场景，
-      // 图标一律用 @smart-campus-map/web-icon 的 Icon 组件
+      // 图标一律用 @smart-campus-map/web-icon 的 Icon 组件，跨目录引用一律用别名 @/（禁止 ../ 上跳）
       files: ['sites/*/src/**/*.{ts,tsx}'],
       rules: {
         'no-restricted-imports': ['error', {
@@ -37,6 +37,10 @@ module.exports = {
           }, {
             name: '@ant-design/icons',
             message: '图标请使用 @smart-campus-map/web-icon 的 Icon 组件，不要直接依赖 ant-design 图标'
+          }],
+          patterns: [{
+            group: ['../**'],
+            message: '跨目录引用请使用别名 @/（指向 src/），禁止 ../ 上跳；同目录文件保持 ./ 相对引用'
           }]
         }],
         'no-restricted-globals': ['error', {
