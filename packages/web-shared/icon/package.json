@@ -1,0 +1,25 @@
+{
+  "name": "@smart-campus-map/web-icon",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "web 端图标包：iconfont 源（SVG symbol）+ Icon 组件，sites 统一经本包消费图标",
+  "exports": {
+    ".": "./src/index.tsx"
+  },
+  "sideEffects": [
+    "./src/iconfont.ts"
+  ],
+  "scripts": {
+    "preinstall": "npx only-allow pnpm",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "react": "^19.3.0",
+    "typescript": "~5.6.3"
+  }
+}

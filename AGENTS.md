@@ -17,6 +17,7 @@
 | 代码类型 | 去向 |
 | --- | --- |
 | 通用基础组件（无业务语义，有封装价值） | `packages/web-shared/ui/`（`@smart-campus-map/web-ui`） |
+| 图标（iconfont 源 + Icon 组件） | `packages/web-shared/icon/`（`@smart-campus-map/web-icon`） |
 | sites 下 web 和 admin 通用的业务组件 | `packages/web-shared/components/`（`@smart-campus-map/web-components`，首个业务组件出现时再建包） |
 | 只在单个应用使用的组件/逻辑 | 该应用的 `src/` 内 |
 | 设计值（颜色/间距等） | `packages/design/`（规范修改流程见其 AGENTS.md） |
@@ -42,8 +43,10 @@ pnpm build             # 生产构建（tokens → web → admin）
 - 包间依赖一律用 `workspace:*` 协议；
 - `packages/web-shared/` 下含 react / react-dom / antd 依赖的包，必须将其声明为 peerDependencies，由应用安装，禁止重复打包；
 - TypeScript strict 模式；代码风格遵循根 `.eslintrc.cjs`；
-- **业务代码现阶段无单元测试基础设施**，质量门禁为 lint + typecheck + build（见「命令与验证」）；`scripts/` 约束体系脚本的行为单测统一用 vitest（根 devDependency），属约束体系自身，业务代码如需测试基础设施按「依赖新增需先报告」确认后引入；
+- **测试基建**：`scripts/` 约束体系脚本的行为单测统一用 vitest（根命令 `test:hooks`），属约束体系自身；sites/web 已建立业务测试基建（vitest + jsdom + Testing Library，根命令 `test:web`）；其他子站/包如需测试基础设施按「依赖新增需先报告」确认后引入；
 - **依赖新增需先报告**：发现需要新增依赖时，向开发者说明名称、用途与备选方案，获得确认后再添加；禁止擅自安装，也不得为避免确认而默默绕开或降级实现；
+- **网络请求分工**：RPC 接口一律经 `services/core/request.ts`（axios 封装：token 注入 / 信封解包 / 401 处理 / 统一错误提示）；`fetch` 仅允许出现在 `services/core/sse.ts`（流式场景专用）。ESLint 已机械拦截越界引用（根 `.eslintrc.cjs`）；确需新增例外时先修订本条约定再放行；
+- **图标**：sites 下图标统一以 iconfont 为准（细则见 `sites/AGENTS.md`）；
 - 代码注释、提交信息、PR 描述一律使用中文；
 - **文档同步义务**：技术栈、目录、命令、规则等任何使本文内容与现实不符的变更，AGENTS.md 必须随代码**同 PR 更新**，禁止留下过期描述；其他改动同步更新对应包的 README 即可。指向其他文档时只指文档本身、不枚举其章节内容（防目标文档调整后指针过期）；
 
@@ -65,6 +68,8 @@ pnpm build             # 生产构建（tokens → web → admin）
 AI agent **禁止主动执行任何改写 git 状态或历史的命令**，包括但不限于：`git add`、`git commit`、`git push`、`git pull`、`git reset`、`git rebase`、`git checkout --`、`git restore`、`git stash`、`git merge`、`git clean`、`git rm`、`git mv`、`git config`、`git tag`、分支的创建/删除/切换。
 
 **唯一例外：开发者在当前对话中明确指示执行某个具体命令时，才可执行那一个命令；执行完即恢复禁令，不连带执行其他 git 操作。**
+
+`git add` / `git commit` 已放开弹窗限制（`permissions.allow`，其余 git 写操作仍需确认），但仍受本条红线约束：仅开发者提出时执行，不主动操作。
 
 允许自由使用的只读命令：`git status`、`git log`、`git diff`、`git show`、`git branch --show-current` 等查询类操作。
 
@@ -93,7 +98,7 @@ AI agent **禁止主动执行任何改写 git 状态或历史的命令**，包�
 
 第 2 层通过 Claude Code 注册；未接入的其他工具不削弱底线（第 3、4 层兜底）：
 
-- **Claude Code**：`.claude/settings.json` 配置 `hooks.PreToolUse / PostToolUse / SessionStart / Stop / TaskCompleted`（前四处为同一套约束脚本，TaskCompleted 为任务完成系统通知脚本 `notify-task-completed.mjs`）+ `permissions.ask`（git 写操作 + 需确认文件；其余文件默认放开）+ `permissions.deny`（拦截 `.env` / `.env.local` / `.env.*.local` 的读取）。
+- **Claude Code**：`.claude/settings.json` 配置 `hooks.PreToolUse / PostToolUse / SessionStart / Stop / TaskCompleted`（前四处为同一套约束脚本，TaskCompleted 为任务完成系统通知脚本 `notify-task-completed.mjs`）+ `permissions.ask`（除 add / commit 外的 git 写操作 + 需确认文件；其余文件默认放开）+ `permissions.allow` 放开 `git add` / `git commit`（仍受「Git 操作红线」软约束）+ `permissions.deny`（拦截 `.env` / `.env.local` / `.env.*.local` 的读取）。
 - **需确认的文件**：`scripts/**/*.mjs（不含 .test.mjs）`、`.husky/`、`AGENTS.md`、`.claude/settings*.json`——即「AI 自身的约束规则与执法层」，Edit/Write 与命令行写这些路径，统一由 pre-tool-guard 钩子返回 ask 弹确认（任意权限模式下生效；permissions.ask 同名条目兜底，仅非 acceptEdits 模式有效）。其余文件（含 `.claude/` 下其他内容、`packages/design/`、`scripts/` 下的文档与 `.test.mjs`、工具链配置）默认放开，由机器校验与提交前 diff 把关。
 
 钩子机制详见 `scripts/AGENT-HOOKS.md`。

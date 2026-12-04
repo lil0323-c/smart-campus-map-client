@@ -15,12 +15,13 @@
 | `packages/design/` | （规范源） | 设计规范与 design token 唯一源头（规范文档 + tokens.json + 生成器），全端共享，不存产物 |
 | `packages/web-shared/ui/` | `@smart-campus-map/web-ui` | web 端 UI 基础库：antd 二次封装（主题注入 CampusProvider + 通用基础组件，无业务语义） |
 | `packages/web-shared/components/` | `@smart-campus-map/web-components` | web / admin 通用业务组件（依赖 ui），规划位，首个业务组件出现时建立 |
+| `packages/web-shared/icon/` | `@smart-campus-map/web-icon` | web 端图标包：iconfont 源（SVG symbol）+ Icon 组件，全站统一图标出口 |
 | `packages/web-shared/tokens/` | `@smart-campus-map/web-tokens` | design token 封装包。dist 产物由 design 生成器产出，本包负责构建与分发 |
 | `scripts/` | （仓库脚本） | 校验与守卫脚本，被 husky 钩子与 AI 约束层调用，清单见 [scripts/README.md](scripts/README.md) |
 
 ## 技术栈
 
-- **sites/（web、admin）**：React 19 + TypeScript + antd v6（主题由 design token 驱动 `campusTheme`）+ Vite 5 + Leaflet；通过环境变量 `VITE_USE_MOCK` 切换本地 mock 与真实后端，`/api` 请求由 Vite 代理转发
+- **sites/（web、admin）**：React 19 + TypeScript + antd v6（主题由 design token 驱动 `campusTheme`）+ Vite 5 + react-router-dom + sass；`/api` 请求由 Vite dev 代理转发直连后端；sites/web 业务测试用 vitest + jsdom + Testing Library（`pnpm test:web`）
 - **apps/**：Flutter / 原生，规划位，开工时按需引入
 - **工程化（全仓）**：pnpm workspace + eslint + lint-staged + husky 钩子链（详见下文「Git 钩子」）
 
@@ -40,6 +41,7 @@ pnpm dev:admin                     # 后台 http://localhost:5174
 | `pnpm check:structure` | 结构一致性检查（sites 登记 / 引用路径 / 集合一致性 / 文档↔现实） |
 | `pnpm check:confirm-set` | 确认集三处一致性（pre-tool-guard ↔ settings.ask ↔ AGENTS.md） |
 | `pnpm test:hooks` | 钩子与校验脚本的行为单测（vitest） |
+| `pnpm test:web` | sites/web 业务测试（vitest + jsdom + Testing Library） |
 | `pnpm test:watch` | 单测 watch 模式（改动自动重跑，开发调试用） |
 | `pnpm test:coverage` | 同上并输出覆盖率报告（V8 provider，HTML 报告在 `coverage/`）；husky 主流程走子进程验证，进程边界外不计入属正常 |
 | `pnpm lint` | eslint 全仓校验（规则见根 `.eslintrc.cjs`） |

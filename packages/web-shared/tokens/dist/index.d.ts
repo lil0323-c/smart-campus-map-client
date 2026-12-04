@@ -10,4 +10,5 @@ export declare const zIndex: { "sticky": 90; "navbar": 100; "drawer": 1000; "dia
 export declare const breakpoint: { "tablet": 768; "desktop": 1280; };
 export declare const modalWidth: { "sm": 420; "md": 600; "lg": 900; };
 export declare const drawerWidth: { "md": 600; "lg": 900; };
+export declare const avatarSize: { "sm": 24; "md": 32; "lg": 80; };
 export { campusTheme } from './theme.js';

@@ -1,0 +1,64 @@
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--campus-spacing-xl);
+  background: var(--campus-color-bg-layout);
+}
+
+.back {
+  display: block;
+  margin: var(--campus-spacing-xs) auto 0;
+  padding: 0;
+  font-size: var(--campus-font-size-xs);
+  color: var(--campus-color-text-placeholder);
+  cursor: pointer;
+  background: none;
+  border: none;
+
+  &:hover {
+    color: var(--campus-color-primary);
+  }
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--campus-spacing-xs);
+  margin-bottom: var(--campus-spacing-xl);
+}
+
+.logo {
+  font-size: var(--campus-font-size-xl);
+  font-weight: 600;
+  color: var(--campus-color-primary);
+
+  &:hover {
+    color: var(--campus-color-primary-hover);
+  }
+}
+
+.card {
+  width: 100%;
+  max-width: var(--campus-modal-width-sm);
+  padding: var(--campus-spacing-xl);
+  background: var(--campus-color-bg-container);
+  border: 1px solid var(--campus-color-border);
+  border-radius: var(--campus-radius-lg);
+  box-shadow: var(--campus-shadow-card);
+}
+
+.title {
+  text-align: center;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: var(--campus-spacing-lg);
+  color: var(--campus-color-text-secondary);
+}

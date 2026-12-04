@@ -20,7 +20,7 @@ token 包有三个消费层次，按需取用。
 import '@smart-campus-map/web-tokens/tokens.css';
 ```
 
-所有变量挂在 `:root` 上，命名规律为 `--campus-<类别>-<名称>`，共 100+ 个。类别包括 `color`、`spacing`、`font-size`、`line-height`、`radius`、`shadow`、`control-height`、`motion-duration`、`z`、`breakpoint`、`modal-width`、`drawer-width`。颜色另有三态后缀（`-hover` / `-bg`）和 20% 透明度变体（`-a20`）。
+所有变量挂在 `:root` 上，命名规律为 `--campus-<类别>-<名称>`，共 100+ 个。类别包括 `color`、`spacing`、`font-size`、`line-height`、`radius`、`shadow`、`control-height`、`motion-duration`、`z`、`breakpoint`、`modal-width`、`drawer-width`、`avatar-size`。颜色另有三态后缀（`-hover` / `-bg`）和 20% 透明度变体（`-a20`）。
 
 自定义组件中直接用 `var(...)`：
 

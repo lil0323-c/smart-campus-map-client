@@ -1,0 +1,16 @@
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--campus-spacing-lg);
+  padding: var(--campus-spacing-xl) 0;
+  text-align: center;
+}
+
+.title {
+  margin-bottom: 0;
+}
+
+.subtitle {
+  font-size: var(--campus-font-size-md);
+}
