@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 一致性校验：pre-tool-guard 确认集 ↔ .claude/settings.json permissions.ask
-// （Edit/Write 兜底条目）↔ AGENTS.md「需确认的文件」清单文本，三处漂移即报错。
+// （Edit/Write 兜底条目）↔ AGENTS.md 闸门本体表述文本，三处漂移即报错。
 // 防的是「钩子拦了但 ask 无兜底」「文档清单与机制不一致」这类枚举遗漏。
 // 结构：比对逻辑为纯函数导出供单测；仓库读取主流程仅直接执行时激活
 // 用法：pnpm check:confirm-set（pre-commit 在约束体系文件变更时自动执行）
@@ -30,7 +30,7 @@ export function diffAskRules(expected, askFileRules) {
 export function missingDocForms(docForms, agentsText) {
   return docForms
     .filter((d) => !agentsText.includes(`\`${d}\``))
-    .map((d) => `AGENTS.md「需确认的文件」清单未提及：${d}`);
+    .map((d) => `AGENTS.md 闸门本体表述未提及：${d}`);
 }
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;

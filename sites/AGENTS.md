@@ -2,7 +2,7 @@
 
 ## 项目概述
 
-本文件约定适用于 `sites/` 下全部前端子站（web、admin），与根 AGENTS.md 叠加生效、就近优先。构建、验证与测试命令统一见根 AGENTS.md「构建与测试命令」，此处不重复。
+本文件约定适用于 `sites/` 下全部前端子站（web、admin），与根 AGENTS.md 叠加生效、就近优先。构建、验证与测试命令统一见根 AGENTS.md，此处不重复。
 
 ## 代码风格
 
@@ -23,8 +23,8 @@
 ### 样式
 
 - sass + CSS Modules（index.module.scss 与组件同目录）；antd 组件吃 campusTheme 全局主题，不做视觉改造，自写样式只负责布局；
-- 颜色/间距/圆角/阴影等一律 `var(--campus-*)` token（禁令与豁免见根 AGENTS.md「design 约束」）；
-- **先查后用**：写样式前先查 token 产物——`@smart-campus-map/web-tokens` 的 `dist/index.d.ts`（TS 常量）或 `dist/tokens.css`（CSS 变量），确认已有 token 是否覆盖需求；缺 token 的处理流程见根 AGENTS.md「AI 行为指引」；
+- 颜色/间距/圆角/阴影等一律 `var(--campus-*)` token（红线见根 AGENTS.md；特例在行尾加 `// design-allow` 注释豁免，`check:design` 机器校验）；
+- **先查后用**：写样式前先查 token 产物——`@smart-campus-map/web-tokens` 的 `dist/index.d.ts`（TS 常量）或 `dist/tokens.css`（CSS 变量），确认已有 token 是否覆盖需求；缺 token 时停下报告并建议键名（红线见根 AGENTS.md）；
 - 类名平铺为主（CSS Modules 局部作用域天然无需嵌套表达归属）；嵌套只用于状态伪类（`&:hover` 等）和一层结构关系，上限 2 层，3 层即拍平为同级类。
 
 ### 图标

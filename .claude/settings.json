@@ -13,42 +13,39 @@
       "Bash(rsync:*)",
       "Bash(mkdir:*)",
       "Bash(git add:*)",
-      "Bash(git commit:*)"
-    ],
-    "ask": [
       "Bash(git am:*)",
       "Bash(git apply:*)",
       "Bash(git branch:*)",
       "Bash(git checkout:*)",
       "Bash(git cherry-pick:*)",
-      "Bash(git clean:*)",
+      "Bash(git commit:*)",
       "Bash(git config:*)",
-      "Bash(git filter-branch:*)",
-      "Bash(git init:*)",
       "Bash(git merge:*)",
       "Bash(git mv:*)",
       "Bash(git pull:*)",
       "Bash(git push:*)",
-      "Bash(git rebase:*)",
       "Bash(git remote:*)",
-      "Bash(git reset:*)",
-      "Bash(git restore:*)",
       "Bash(git revert:*)",
       "Bash(git rm:*)",
       "Bash(git stash:*)",
       "Bash(git switch:*)",
       "Bash(git symbolic-ref:*)",
       "Bash(git tag:*)",
-      "Bash(git update-ref:*)",
       "Bash(git worktree:*)",
-      "Edit(./**/AGENTS.md)",
+      "Bash(gh pr create:*)"
+    ],
+    "ask": [
+      "Bash(git clean:*)",
+      "Bash(git filter-branch:*)",
+      "Bash(git init:*)",
+      "Bash(git rebase:*)",
+      "Bash(git reset:*)",
+      "Bash(git restore:*)",
+      "Bash(git update-ref:*)",
       "Edit(./.claude/settings*.json)",
       "Edit(./.husky/**)",
-      "Edit(./scripts/**/*.mjs)",
-      "Write(./**/AGENTS.md)",
       "Write(./.claude/settings*.json)",
-      "Write(./.husky/**)",
-      "Write(./scripts/**/*.mjs)"
+      "Write(./.husky/**)"
     ],
     "deny": [
       "Read(./.env)",
@@ -80,16 +77,6 @@
             "type": "command",
             "command": "node scripts/agent/claude/format-edit.mjs",
             "timeout": 10
-          },
-          {
-            "type": "command",
-            "command": "node scripts/agent/claude/mark-edit.mjs",
-            "timeout": 5
-          },
-          {
-            "type": "command",
-            "command": "node scripts/agent/claude/design-watch.mjs",
-            "timeout": 15
           }
         ]
       }
@@ -101,17 +88,6 @@
             "type": "command",
             "command": "node scripts/agent/claude/design-watch.mjs --drift",
             "timeout": 15
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node scripts/agent/claude/check-after-edit.mjs",
-            "timeout": 60
           }
         ]
       }

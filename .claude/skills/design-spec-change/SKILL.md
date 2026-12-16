@@ -1,6 +1,6 @@
 ---
 name: design-spec-change
-description: 修改智慧校园仓设计规范数值或 design token 的标准流程（先 SPEC 后下游的同步顺序、产物重建、验证自查）。当用户要改颜色/间距/圆角/字号/阴影等设计值、新增或删改 token、调整 DESIGN-SPEC 内容时使用；即使用户只说"把主题色换成 xx""加个间距档位""调一下卡片圆角"这类没提"规范"二字的请求，也必须先用本技能。
+description: 修改智慧校园仓设计规范数值或 design token 的标准流程（先 SPEC 后下游的同步顺序、产物重建、验证自查）。当用户要改颜色/间距/圆角/字号/阴影等设计值、新增或删改 token、调整 DESIGN-SPEC 内容时使用；「把主题色换成 xx」「加个间距档位」「调一下卡片圆角」这类没提「规范」二字的请求，同样适用本技能。
 ---
 
 # design-spec-change
@@ -12,7 +12,7 @@ description: 修改智慧校园仓设计规范数值或 design token 的标准�
 1. **`docs/DESIGN-SPEC.md` 是规范的唯一基准**——preview、README、tokens 都是它的投影。绕过 SPEC 直接改下游，文档与实现就会漂移；`check:design` 在提交时会拦下不一致，但那时返工成本更高。
 2. **`tokens/tokens.json` 是数值的唯一源文件**——产物只由 `pnpm build:tokens` 生成（web 产物输出到 `packages/web-shared/tokens/dist/`，写入有 pre-tool-guard 硬拦，禁止手改）。
 
-权威规则原文见 `packages/design/AGENTS.md` 红线章；本手册负责"怎么做"。
+权威规则原文见 `packages/design/AGENTS.md`；本手册负责"怎么做"。
 
 ## 判断改动类型
 

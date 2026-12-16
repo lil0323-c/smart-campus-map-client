@@ -1,5 +1,6 @@
-// design 一致性校验共享逻辑：被 scripts/husky/check-design.mjs（硬门禁）
-// 与 scripts/agent/design-watch.mjs（即时报告）共用，保证两处判定口径一致。
+// design 一致性校验共享逻辑：被 scripts/husky/check-design.mjs（硬门禁，全量三项）
+// 与 scripts/agent/claude/design-watch.mjs（会话漂移报告，取产物同步 + SPEC 一致性两项）
+// 共用，保证两处判定口径一致。
 //
 //   checkDistSync —— tokens 产物同步：build.mjs 重建到临时目录后与 dist 逐文件 diff
 //   checkSpecTokensConsistency —— tokens.json 的色值必须已在 DESIGN-SPEC.md /
@@ -7,8 +8,7 @@
 //     且主 SPEC「基础色板」章节（### 级，按标题名定位，不依赖章节编号）的色值必须
 //     已落地 tokens.json（双向防绕过/防遗漏）；该章节被删/改名会报错而非静默跳过
 //   findHardcodedColors + SCAN_DIRS/SCAN_EXTS —— 源码写死色值（hex / 颜色函数 /
-//     CSS 颜色关键字）扫描，check-design 全量扫文件，design-watch 只扫单次写入的
-//     内容，// design-allow 行豁免
+//     CSS 颜色关键字）扫描，仅由 check-design 全量执行，// design-allow 行豁免
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -131,14 +131,12 @@ export function checkSpecTokensConsistency(root) {
 }
 
 // ---------- 写死设计值扫描 ----------
-// check-design 全量扫文件、design-watch 只扫单次写入内容，判定逻辑统一走这里
+// check-design 全量扫描（pre-commit / pre-push / CI 的硬门禁）走这里
 export const SCAN_DIRS = [
   'packages/web-shared/ui/src',
   'sites/web/src',
   'sites/admin/src',
 ];
-// 新增样式文件类型时同步 agent/mark-edit.mjs 的 FLAG_EXTS（Stop 门禁触发范围）；
-// check-structure.mjs（同目录）会机器校验 FLAG_EXTS ⊇ SCAN_EXTS，漏改会在 pre-commit 拦截。
 // 色值模式（hex / 颜色函数 / 颜色关键字）语法无关，less/scss 等预处理器文件无需改判定逻辑
 export const SCAN_EXTS = new Set(['.ts', '.tsx', '.css', '.less', '.scss', '.sass']);
 

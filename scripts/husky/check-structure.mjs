@@ -7,11 +7,9 @@
 // 连线检查：.claude/settings.json 的 hooks、.husky/ 钩子、package.json scripts、
 //   permissions.ask 中引用的脚本路径与目录前缀必须存在（glob 模式跳过）；
 //   抽取结果为空视为解析失效（反空转：检查器不得什么都看不到还亮绿灯）
-// 集合一致性：agent/judges/mark-edit.judge.mjs 的 FLAG_EXTS（Stop 门禁触发范围）必须覆盖
-//   husky/design-consistency.mjs 的 SCAN_EXTS（写死色值扫描范围）与根 lint 命令的
-//   --ext 列表（lint 覆盖的代码类型），漏了会出现「该类文件改动整体跳过回合门禁」的空洞；
-//   根 lint --ext、lint-staged glob 还必须与 agent/judges/format-edit.judge.mjs 的 ESLINT_EXTS
-//   相等（「哪些类型要 eslint 排版」三处同源，漂移会让 layout 问题拖到门禁才暴露）；
+// 集合一致性：根 lint --ext、lint-staged glob 必须与 agent/judges/format-edit.judge.mjs
+//   的 ESLINT_EXTS 相等（「哪些类型要 eslint 排版」三处同源，漂移会让 layout 问题拖到
+//   门禁才暴露）；
 //   SCAN_DIRS 中每个扫描目录必须真实存在（包迁移/改名后指向消失目录会让色值扫描静默漏区）
 // 文档↔现实一致性（人工登记的文档，曾真实漂移过）：
 //   .claude/settings.json hooks 注册的每个 agent 钩子必须出现在 AGENT-HOOKS.md 总览表；
@@ -25,8 +23,7 @@ import { basename, dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { ESLINT_EXTS } from '../agent/judges/format-edit.judge.mjs';
-import { FLAG_EXTS } from '../agent/judges/mark-edit.judge.mjs';
-import { SCAN_DIRS, SCAN_EXTS } from './design-consistency.mjs';
+import { SCAN_DIRS } from './design-consistency.mjs';
 
 const STAGED_GLOB_RE = /^\*\.(?:\{([^}]+)\}|(\w+))$/;
 
@@ -203,29 +200,7 @@ if (isMain) {
     }
   }
 
-  // 集合一致性：Stop 门禁触发范围必须覆盖写死色值扫描范围（两个集合分别定义在
-  // mark-edit.mjs 与 design-consistency.mjs，新增样式文件类型时须同步两边）
-  for (const ext of SCAN_EXTS) {
-    if (!FLAG_EXTS.has(ext)) {
-      problems.push(
-        `agent/judges/mark-edit.judge.mjs 的 FLAG_EXTS 缺少 ${ext}` +
-          '（design-consistency.mjs 的 SCAN_EXTS 已覆盖，该类文件的改动会跳过回合门禁）',
-      );
-    }
-  }
-
-  // 同型校验：根 lint 命令 --ext 覆盖的代码类型也必须在 FLAG_EXTS 内
-  // （调整 lint 覆盖时 mark-edit 漏改，该类文件的改动会跳过回合门禁）
   const lintExts = parseLintExts(scripts.lint);
-  for (const ext of lintExts) {
-    if (!FLAG_EXTS.has(ext)) {
-      problems.push(
-        `agent/judges/mark-edit.judge.mjs 的 FLAG_EXTS 缺少 ${ext}` +
-          '（package.json lint --ext 已覆盖，该类文件的改动会跳过回合门禁）',
-      );
-    }
-  }
-
   assertSameExts(problems, 'lint --ext', new Set(lintExts));
 
   const stagedExts = new Set();

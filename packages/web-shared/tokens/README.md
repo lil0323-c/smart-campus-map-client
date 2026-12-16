@@ -9,7 +9,7 @@ design token 封装包，是规范源目录 `packages/design/` 与 Web 各应用
 1. 调用 packages/design 的生成器，产出 Web 端可用的产物；
 2. 以 npm 包形式分发给本仓其他包使用。
 
-**目录边界**：`packages/web-shared/tokens/dist/` 是生成产物区——只由 `pnpm build:tokens` 生成，**禁止修改**（AI 拦截与漂移检测机制见根 AGENTS.md「design 约束」）。手写内容只有封装层三件套（`package.json`、`scripts/build.mjs`、`README.md`）。
+**目录边界**：`packages/web-shared/tokens/dist/` 是生成产物区——只由 `pnpm build:tokens` 生成，**禁止修改**（AI 拦截与漂移检测机制见 `scripts/AGENT-HOOKS.md`）。手写内容只有封装层三件套（`package.json`、`scripts/build.mjs`、`README.md`）。
 
 ## 产物形态
 

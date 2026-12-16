@@ -12,8 +12,7 @@ scripts/agent/
 │   └── *.judge.mjs（+ 同名 .test.mjs 行为单测）
 ├── claude/    # 执行官层：Claude Code 的协议适配，每钩子一个薄壳
 │   └── *.mjs  # 读 stdin → 拍平为契约 → 调 judge → 翻译成 Claude 表态协议（exit 码 / hookSpecificOutput JSON）
-├── path-util.mjs      # 共享：路径归一化
-└── session-flag.mjs   # 共享：会话标记路径约定
+└── path-util.mjs      # 共享：路径归一化
 ```
 
 **契约原则**（跨工具复用的关键约定，写在每个 judge 的文件头注释里）：
@@ -21,17 +20,35 @@ scripts/agent/
 1. **新增工具 = 新写 adapter，不动契约**：judge 的入参契约就是首个接入工具（Claude Code）payload 拍平后的形状；未来接入其他 agent 时，是它的 adapter 负责把自家 payload 映射到该契约，不反向抽象；
 2. **契约只在必要时演化**：新工具有契约覆盖不了的信息时才加**可选字段**，只增不改。
 
-拆分的收益：judge 是纯函数，单测不用起子进程；接新 agent 时只需写薄壳 adapter，判定逻辑零改动零回归。
+拆分的收益：judge 是纯函数，单测不用起子进程；接新 agent 时只需写薄壳 adapter，判定逻辑零改动零回归。例外：design-watch 无条件全量检查、无判定分支，故不拆 judge 层（见「钩子总览」表）。
 
-## 2. 钩子总览
+## 2. 四层防御全景
+
+本仓的质量保障分四层。核心心智：**agent 工具钩子只是提效层（fail-fast），可被绕过是设计使然；不可绕过的闸门在工具无关的 git 钩子与仓库平台/CI。**
+
+| 层 | 机制 | 时机 | 管什么 |
+| --- | --- | --- | --- |
+| 1 约定 | 根 AGENTS.md（跨 agent 工具通用） | AI/人阅读时 | 软约束：红线、流程、被拦后的动作 |
+| 2 提效 | 钩子脚本 `scripts/agent/`（两层架构见上节，钩子清单见下节总览）+ `.claude/settings.json` permissions | AI 写文件/执行命令/会话开始/任务完成瞬间 | 文件修改默认放开；例外：闸门本体弹确认、硬拦（产物区禁写、钩子绕过与高危 rm -rf）、会话开始 design 漂移报告；TaskCompleted 仅做系统通知，不参与判定 |
+| 3 提交 | husky（`.husky/`） | commit / push 时 | 本地闸门，工具无关（检查链见 [HUSKY-HOOKS.md](./HUSKY-HOOKS.md)） |
+| 4 合入 | GitHub 分支保护 + CI | PR 合入时 | 终极闸门：main 禁直推、仅管理员可合并；CI（`.github/workflows/ci.yml`）重跑检查，堵住 `--no-verify` 等本地绕过 |
+
+**被拦截时的标准动作：不换路径重试、不绕过（例如 Edit 被拦后改用 Bash 写文件），停下向开发者报告拦截原因并按指引处理。**
+
+### Agent 工具接入
+
+第 2 层通过 Claude Code 注册；未接入的其他工具不削弱底线（第 3、4 层兜底）：
+
+- **Claude Code**：`.claude/settings.json` 配置 hooks 与 permissions.allow / ask / deny（清单均以该文件为唯一源，文档不复述）；其中 ask 的文件类条目与 pre-tool-guard 确认集、根 AGENTS.md 表述的三处一致性由 `check:confirm-set` 机器校验；
+- **弹确认的只有闸门本体**：`.claude/settings*.json` 与 `.husky/`。Edit/Write 与命令行写这些路径由 pre-tool-guard 返回 ask（任意权限模式下生效；permissions.ask 同名条目兜底，仅非 acceptEdits 模式有效）。其余文件默认放开，由机器校验与提交前 diff 把关。
+
+## 3. 钩子总览
 
 | adapter（claude/） | judge（judges/） | 挂载点 | 职责 |
 |---|---|---|---|
 | `pre-tool-guard.mjs` | `pre-tool-guard.judge.mjs` | PreToolUse | 特殊文件修改弹确认；产物区 `tokens/dist` 禁写 + 安全硬拦 |
 | `format-edit.mjs` | `format-edit.judge.mjs` | PostToolUse | 编辑后自动排版（`eslint --fix-type layout`，只排版） |
-| `mark-edit.mjs` | `mark-edit.judge.mjs` | PostToolUse | 编辑后按会话打「本回合有改动」标记（Stop 门禁触发信号） |
-| `design-watch.mjs` | `design-watch.judge.mjs` | PostToolUse / SessionStart | design 一致性即时校验与漂移报告、写死色值即时提醒 |
-| `check-after-edit.mjs` | `check-after-edit.judge.mjs` | Stop | 回合结束验证门禁（已拦过一轮仍失败时降级警告，防死循环） |
+| `design-watch.mjs` | —（无条件全量检查，无判定逻辑） | SessionStart | 会话开始时的 design 漂移检测（发现会话外改动造成的不一致则报告） |
 | `notify-task-completed.mjs` | `notify-task-completed.judge.mjs` | TaskCompleted | 任务完成时弹系统通知（node-notifier 跨平台；只通知，不参与判定） |
 
 > 各 judge 的具体规则、触发范围以**文件头注释**为准（改规则时同步头注释，同一次提交）。
@@ -45,7 +62,7 @@ scripts/agent/
 - **stdin payload**：含 `task_subject` / `task_description` 等字段，不同任务来源（主会话任务 / 子 agent / 后台任务）结构可能不同，judge 的 `extractTaskInfo` 对 subject 与 description 分别多级取值；通知正文为「subject 已完成」+ 描述一行（描述缺失或与 subject 重复时省略）；
 - **跨平台链路**：macOS 用 node-notifier 自带 terminal-notifier（v12 起为 universal 二进制，x86_64 + arm64 通吃），失败兜底 osascript（系统自带，零安装）；Windows 用 node-notifier 自带 SnoreToast；Linux 用系统 notify-send。依赖 `node-notifier` 为根 devDependency，`pnpm install` 自动获得。
 
-## 3. 钩子协议（adapter 如何与 Claude Code 通信）
+## 4. 钩子协议（adapter 如何与 Claude Code 通信）
 
 钩子是**子进程协议**，不是 API 调用。Claude Code 在工具执行前后 spawn 钩子命令，双方只通过三个通道通信——这些接线代码全部在 adapter 层：
 
@@ -76,10 +93,10 @@ scripts/agent/
   ```
 
   宿主收到 ask 后**挂起工具调用并弹确认框**：用户批准才执行，拒绝/取消则工具调用被拒绝（模型收到"用户拒绝"反馈）。默认不放行；
-- **stdout 必须干净**：判定型 adapter 正常路径（没意见）什么都不要打印，杂讯会干扰宿主解析（通知型 adapter 不受此限，见 §2 末尾小节）；
+- **stdout 必须干净**：判定型 adapter 正常路径（没意见）什么都不要打印，杂讯会干扰宿主解析（通知型 adapter 不受此限，见 §3 末尾小节）；
 - **fail-open 约定**：adapter 自身异常时放行（exit 0/1），钩子故障不得阻塞正常开发。代价是故障期间约束失效，由 pre-commit 门禁兜底。
 
-## 4. 权限模式与钩子的关系（关键认知）
+## 5. 权限模式与钩子的关系（关键认知）
 
 **钩子不受权限模式影响，任何模式下都会执行；`permissions.ask` 则会被 `acceptEdits` 跳过。** 这是本仓把"特殊文件确认"放在钩子里、而不是只放 ask 规则的原因。
 
@@ -92,7 +109,7 @@ scripts/agent/
 
 配套设置：`.claude/settings.json` 已设 `"disableBypassPermissionsMode": "disable"`，堵死 bypassPermissions 这个绕过口。`permissions.ask` 中的文件条目保留作钩子故障时的兜底——但仅非 acceptEdits 模式生效（acceptEdits 会跳过 ask，此时钩子是唯一防线）。
 
-## 5. 新增/修改规则的决策树
+## 6. 新增/修改规则的决策树
 
 ```
 要约束一个行为？
