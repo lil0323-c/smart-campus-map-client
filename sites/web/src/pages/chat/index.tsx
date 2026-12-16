@@ -55,7 +55,7 @@ export function ChatPage() {
     setStreaming(true);
     let received = false;
     let settled = false;
-    const patch = (updater: (m: ChatMessageItem) => ChatMessageItem) =>
+    const patchMessage = (updater: (m: ChatMessageItem) => ChatMessageItem) =>
       setMessages((prev) => prev.map((m) => (m.id === assistantId ? updater(m) : m)));
     try {
       await chatStream(
@@ -63,36 +63,36 @@ export function ChatPage() {
         {
           onDelta: (delta) => {
             received = true;
-            patch((m) => ({ ...m, status: 'streaming', content: m.content + delta }));
+            patchMessage((m) => ({ ...m, status: 'streaming', content: m.content + delta }));
           },
           onDone: (nextSessionId) => {
             settled = true;
             if (!currentSessionId) {
               setSessionId(nextSessionId);
             }
-            patch((m) => ({ ...m, status: 'done' }));
+            patchMessage((m) => ({ ...m, status: 'done' }));
             // 会话标题/最近活跃由后端维护，每轮完成后刷新侧栏列表
             void loadSessions();
           },
           onError: () => {
             settled = true;
-            patch((m) => ({ ...m, status: 'error' }));
+            patchMessage((m) => ({ ...m, status: 'error' }));
           },
         },
         controller.signal,
       );
       // 流结束但无 done/error：连接被截断。有半截内容按断线保留，颗粒无收按失败处理
       if (!settled && !controller.signal.aborted) {
-        patch((m) => ({ ...m, status: received ? 'interrupted' : 'error' }));
+        patchMessage((m) => ({ ...m, status: received ? 'interrupted' : 'error' }));
       }
     } catch {
       // HTTP 层失败（401 已尽力静默刷新）：未授权出口已向用户解释，这里只落气泡状态
       if (!controller.signal.aborted) {
-        patch((m) => ({ ...m, status: 'error' }));
+        patchMessage((m) => ({ ...m, status: 'error' }));
       }
     } finally {
       if (controller.signal.aborted) {
-        patch((m) => (m.status === 'done' ? m : { ...m, status: 'aborted' }));
+        patchMessage((m) => (m.status === 'done' ? m : { ...m, status: 'aborted' }));
       }
       abortRef.current = null;
       setStreaming(false);

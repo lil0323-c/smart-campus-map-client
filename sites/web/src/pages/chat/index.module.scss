@@ -1,6 +1,9 @@
 // AI 对话页样式：单栏布局，聊天内容限宽居中（SPEC 未定宽度，取 800px，长行易读）。
 // 快捷问题 chips 首进时在欢迎卡下方、对话中常驻输入区上方
 
+// 聊天内容列限宽（消息流 / 对话中 chips / 输入区共用，居中对齐）
+$chat-content-max-width: 800px;
+
 .page {
   display: flex;
   gap: var(--campus-spacing-lg);
@@ -152,7 +155,7 @@
   flex-direction: column;
   gap: var(--campus-spacing-lg); // 相邻消息间距
   width: 100%;
-  max-width: 800px; // 聊天内容限宽，SPEC 未定
+  max-width: $chat-content-max-width;
   margin: 0 auto;
 }
 
@@ -368,7 +371,7 @@
   display: flex;
   gap: var(--campus-spacing-sm);
   width: 100%;
-  max-width: 800px;
+  max-width: $chat-content-max-width;
   margin: 0 auto;
   padding: var(--campus-spacing-sm) var(--campus-spacing-lg) 0;
   overflow-x: auto;
@@ -455,7 +458,7 @@
   gap: var(--campus-spacing-sm);
   align-items: flex-end;
   width: 100%;
-  max-width: 800px;
+  max-width: $chat-content-max-width;
   margin: 0 auto;
   padding: var(--campus-spacing-lg);
 }

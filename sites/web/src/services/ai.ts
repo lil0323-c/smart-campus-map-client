@@ -65,7 +65,8 @@ function parseStreamError(data: string): ApiError {
   } catch {
     // 非 JSON，按原始文本处理
   }
-  return new ApiError(-1, data || 'AI 服务异常');
+  // 兜底文案与对话页「AI 助手暂时不可用」提示统一口径
+  return new ApiError(-1, data || 'AI 助手暂时不可用，请稍后再试');
 }
 
 /**
