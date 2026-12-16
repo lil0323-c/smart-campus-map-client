@@ -128,6 +128,34 @@ describe('ChatPage', () => {
     );
   });
 
+  it('游客在欢迎卡点击快捷问题 chip，就地登录成功后自动续发该问题', async () => {
+    renderChatPage();
+    await userEvent.click(screen.getByRole('button', { name: '失物招领处在哪里？' }));
+    expect(chatStream).not.toHaveBeenCalled();
+    expect(await screen.findByText('登录后可发送消息')).toBeInTheDocument();
+
+    vi.mocked(loginApi).mockResolvedValueOnce({
+      accessToken: 'token-1',
+      tokenType: 'Bearer',
+      expiresIn: 3600,
+      user: mockUser,
+    });
+    vi.mocked(chatStream).mockImplementationOnce(async (_params, handlers: StreamHandlers) => {
+      handlers.onDone?.('8');
+    });
+    await userEvent.type(screen.getByPlaceholderText('请输入用户名'), 'tester');
+    await userEvent.type(screen.getByPlaceholderText('请输入密码'), 'test1234a');
+    await userEvent.click(screen.getByRole('button', { name: /登\s*录/ }));
+
+    // 续发后欢迎卡消失，chip 所点问题作为首条消息进入流式链路
+    expect(chatStream).toHaveBeenCalledWith(
+      { sessionId: undefined, message: '失物招领处在哪里？' },
+      expect.anything(),
+      expect.anything(),
+    );
+    expect(screen.queryByText('你好，我是校园 AI 助手')).not.toBeInTheDocument();
+  });
+
   it('登录用户发送：用户气泡立即上屏，delta 逐字拼接，done 后延续会话 ID', async () => {
     renderChatPage(true);
     vi.mocked(chatStream).mockImplementationOnce(async (_params, handlers: StreamHandlers) => {
@@ -411,6 +439,9 @@ describe('ChatPage', () => {
 
   it('游客不展示会话侧栏，也不拉取会话列表', () => {
     renderChatPage();
+    // 游客可正常停留浏览：欢迎卡与快捷问题照常渲染
+    expect(screen.getByText('你好，我是校园 AI 助手')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '图书馆几点关门？' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /新对话/ })).not.toBeInTheDocument();
     expect(getSessions).not.toHaveBeenCalled();
   });
