@@ -85,6 +85,18 @@ function refreshAccessToken(): Promise<string> {
   return refreshPromise;
 }
 
+/** 供流式底座（core/sse.ts）复用：执行一次单飞刷新并写入新 token；失败 reject */
+export async function refreshTokenOnce(): Promise<string> {
+  const token = await refreshAccessToken();
+  setToken(token);
+  return token;
+}
+
+/** 供流式底座（core/sse.ts）复用：触发未授权出口（清态 + 登录弹窗，幂等） */
+export function triggerUnauthorized(): void {
+  onUnauthorized();
+}
+
 // ---- axios 单实例 ----
 
 const instance = axios.create({
@@ -176,4 +188,13 @@ export function get<T>(url: string, options?: RequestOptions): Promise<T> {
 
 export function post<T>(url: string, data?: unknown, options?: RequestOptions): Promise<T> {
   return instance.post(url, data, options) as unknown as Promise<T>;
+}
+
+export function patch<T>(url: string, data?: unknown, options?: RequestOptions): Promise<T> {
+  return instance.patch(url, data, options) as unknown as Promise<T>;
+}
+
+/** delete 是保留字，按惯例命名 del */
+export function del<T>(url: string, options?: RequestOptions): Promise<T> {
+  return instance.delete(url, options) as unknown as Promise<T>;
 }
