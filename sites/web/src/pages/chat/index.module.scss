@@ -1,6 +1,326 @@
+// AI 对话页样式：单栏布局，聊天内容限宽居中（SPEC 未定宽度，取 800px，长行易读）。
+// 快捷问题 chips 首进时在欢迎卡下方、对话中常驻输入区上方；气泡规格见 DESIGN-SPEC §9.14
+
 .page {
   display: flex;
-  flex-direction: column;
-  gap: var(--campus-spacing-sm);
-  padding: var(--campus-spacing-xl) 0;
+  gap: var(--campus-spacing-lg);
+  // 吸顶导航高 64px（骨架样式同样硬编码，无对应 token）+ 内容区上下留白：
+  // 页面不整页滚动，消息区内部滚动、输入区固定在聊天容器底部
+  height: calc(100vh - 64px - 2 * var(--campus-spacing-lg));
 }
+
+// ---- 会话历史侧栏（仅登录用户） ----
+
+.sidebar {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--campus-spacing-md);
+  width: 260px; // 侧栏宽度（DESIGN-SPEC §6.2），无对应 token
+  min-height: 0;
+  padding: var(--campus-spacing-lg);
+  background: var(--campus-color-bg-container);
+  border-radius: var(--campus-radius-lg);
+}
+
+.sidebarEmpty {
+  margin: 0;
+  padding: var(--campus-spacing-md) 0;
+  font-size: var(--campus-font-size-xs);
+  color: var(--campus-color-text-placeholder);
+  text-align: center;
+}
+
+.sessionList {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--campus-spacing-xs);
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.sessionItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--campus-spacing-xs);
+  width: 100%;
+  padding: var(--campus-spacing-sm) var(--campus-spacing-md);
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: none;
+  border-radius: var(--campus-radius-md);
+  transition: background var(--campus-motion-duration-base) var(--campus-motion-ease);
+
+  &:hover:not(:disabled) {
+    background: var(--campus-color-bg-layout);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+.sessionItemActive,
+.sessionItemActive:hover:not(:disabled) {
+  background: var(--campus-color-primary-bg);
+}
+
+// 列表主标题：text-md 档 + 500 字重（字重无 token，全站惯例直接写值）
+.sessionTitle {
+  overflow: hidden;
+  font-size: var(--campus-font-size-md);
+  font-weight: 500;
+  line-height: var(--campus-line-height-md);
+  color: var(--campus-color-text-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sessionTime {
+  font-size: var(--campus-font-size-xs);
+  color: var(--campus-color-text-placeholder);
+}
+
+.chat {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--campus-color-bg-container);
+  border-radius: var(--campus-radius-lg);
+}
+
+// ---- 消息流 ----
+
+.messages {
+  flex: 1;
+  min-height: 0;
+  padding: var(--campus-spacing-xl);
+  overflow-y: auto;
+}
+
+.messagesInner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--campus-spacing-lg); // 相邻消息间距（§2.2）
+  width: 100%;
+  max-width: 800px; // 聊天内容限宽，SPEC 未定
+  margin: 0 auto;
+}
+
+.rowUser {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.rowAssistant {
+  display: flex;
+  gap: var(--campus-spacing-sm);
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+// AI 侧头像用 accent 小面积点缀（§9.14 助手人格化），尺寸取 avatar-md 档
+.avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--campus-avatar-size-md);
+  height: var(--campus-avatar-size-md);
+  margin-top: var(--campus-spacing-xs);
+  font-size: var(--campus-font-size-xs);
+  color: var(--campus-color-text-inverse);
+  background: var(--campus-color-accent);
+  border-radius: var(--campus-radius-round);
+}
+
+.bubbleWrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--campus-spacing-xs);
+  max-width: 75%; // 气泡最大宽度（§9.14），长文不顶满
+}
+
+.bubble {
+  padding: var(--campus-spacing-md); // 气泡内边距（§2.2）
+  font-size: var(--campus-font-size-base);
+  line-height: var(--campus-line-height-base);
+  color: var(--campus-color-text-regular);
+  white-space: pre-wrap;
+  word-break: break-word;
+  border-radius: var(--campus-radius-lg);
+}
+
+.bubbleUser {
+  max-width: 75%;
+  background: var(--campus-color-primary-bg);
+}
+
+.bubbleAssistant {
+  background: var(--campus-color-info-bg);
+}
+
+// 「正在思考…」三点跳动动画（§8.2 发送态）
+.dots {
+  display: inline-flex;
+
+  i {
+    font-style: normal;
+    animation: dot-blink 1.2s infinite;
+
+    &:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    &:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+  }
+}
+
+@keyframes dot-blink {
+  0%,
+  60%,
+  100% {
+    opacity: 0.2;
+  }
+
+  30% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dots i {
+    animation: none;
+  }
+}
+
+.messageFoot {
+  display: flex;
+  gap: var(--campus-spacing-sm);
+  align-items: center;
+}
+
+.footHint {
+  font-size: var(--campus-font-size-xs);
+  color: var(--campus-color-text-placeholder);
+}
+
+// ---- 快捷问题 chips（首进居中换行 / 对话中输入区上方横向滚动） ----
+
+.chipsWelcome {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--campus-spacing-md);
+  justify-content: center;
+  max-width: 640px; // 欢迎卡 chips 区限宽（两行排布视觉居中），无对应 token
+  margin-top: var(--campus-spacing-sm);
+}
+
+.chipsInline {
+  display: flex;
+  gap: var(--campus-spacing-sm);
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: var(--campus-spacing-sm) var(--campus-spacing-lg) 0;
+  overflow-x: auto;
+  // 右缘渐隐提示可横向滚动（macOS 覆盖式滚动条不可见，避免最后一个 chip 看起来像被切断）；
+  // mask 只取透明度通道，颜色本身无意义
+  mask-image: linear-gradient(to right, black calc(100% - 32px), transparent);
+}
+
+.chip {
+  flex: none;
+  padding: var(--campus-spacing-xs) var(--campus-spacing-md);
+  font-size: var(--campus-font-size-sm);
+  line-height: var(--campus-line-height-sm);
+  color: var(--campus-color-text-regular);
+  white-space: nowrap;
+  cursor: pointer;
+  background: var(--campus-color-bg-layout);
+  border: none;
+  border-radius: var(--campus-radius-round);
+  transition:
+    color var(--campus-motion-duration-base) var(--campus-motion-ease),
+    background var(--campus-motion-duration-base) var(--campus-motion-ease);
+
+  &:hover:not(:disabled) {
+    color: var(--campus-color-primary);
+    background: var(--campus-color-primary-bg);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+// ---- 首进欢迎卡（PRD §3.5：大头像 + 问候 + 快捷问题 chips） ----
+
+.welcome {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--campus-spacing-md);
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: var(--campus-spacing-xl);
+  overflow-y: auto;
+  text-align: center;
+}
+
+// 大头像：气泡头像的放大版，尺寸取 avatar-lg 档
+.welcomeAvatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--campus-avatar-size-lg);
+  height: var(--campus-avatar-size-lg);
+  font-size: var(--campus-font-size-md);
+  color: var(--campus-color-text-inverse);
+  background: var(--campus-color-accent);
+  border-radius: var(--campus-radius-round);
+}
+
+.welcomeTitle {
+  margin: 0;
+  font-size: var(--campus-font-size-xl);
+  font-weight: 600;
+  color: var(--campus-color-text-regular);
+}
+
+.welcomeSubtitle {
+  margin: 0;
+  font-size: var(--campus-font-size-base);
+  color: var(--campus-color-text-secondary);
+}
+
+// ---- 输入区 ----
+
+.inputBar {
+  border-top: 1px solid var(--campus-color-divider);
+}
+
+.inputBarInner {
+  display: flex;
+  gap: var(--campus-spacing-sm);
+  align-items: flex-end;
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: var(--campus-spacing-lg);
+}
+
+// 移动端适配本期不做（spec Out of Scope：桌面端优先），移动端侧栏形态待后续工单另做

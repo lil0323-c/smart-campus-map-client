@@ -1,0 +1,342 @@
+// AI 对话页测试：游客发送走就地登录后继续、流式上屏与 done、协议层 error 原地重试、
+// 主动停止、断线半截重生成、会话 ID 延续、pending 思考态、Enter/Shift+Enter/IME 发送规则
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { CampusProvider } from '@smart-campus-map/web-ui';
+import { AuthProvider } from '@/contexts/auth-context';
+import { LoginModalProvider } from '@/contexts/login-modal-context';
+import { USER_ROLE } from '@/enums/auth';
+import { chatStream, getMessages, getSessions } from '@/services/ai';
+import { login as loginApi } from '@/services/auth';
+import { ApiError } from '@/services/core/request';
+import type { AuthUser } from '@/types/auth';
+import { ChatPage } from './index';
+
+vi.mock('@/services/ai', () => ({
+  chatStream: vi.fn(),
+  getSessions: vi.fn(),
+  getMessages: vi.fn(),
+}));
+
+vi.mock('@/services/auth', () => ({
+  login: vi.fn(),
+  register: vi.fn(),
+  logout: vi.fn(),
+  changePassword: vi.fn(),
+}));
+
+const mockUser: AuthUser = {
+  id: '1',
+  username: 'tester',
+  nickname: '测试者',
+  avatarUrl: '',
+  bio: '',
+  role: USER_ROLE.USER,
+  status: 1,
+};
+
+type StreamHandlers = Parameters<typeof chatStream>[1];
+
+function renderChatPage(loggedIn = false) {
+  if (loggedIn) {
+    localStorage.setItem('campus:web:token', 'token-1');
+    localStorage.setItem('campus:web:user', JSON.stringify(mockUser));
+  }
+  return render(
+    <MemoryRouter>
+      <CampusProvider>
+        <AuthProvider>
+          <LoginModalProvider>
+            <ChatPage />
+          </LoginModalProvider>
+        </AuthProvider>
+      </CampusProvider>
+    </MemoryRouter>,
+  );
+}
+
+/** 输入框输入并回车发送 */
+async function typeAndSend(text: string) {
+  await userEvent.type(screen.getByPlaceholderText(/输入你的问题/), `${text}{Enter}`);
+}
+
+describe('ChatPage', () => {
+  beforeEach(() => {
+    vi.mocked(chatStream).mockReset();
+    vi.mocked(loginApi).mockReset();
+    vi.mocked(getSessions).mockReset().mockResolvedValue([]);
+    vi.mocked(getMessages).mockReset();
+  });
+
+  it('首进展示欢迎卡，点击快捷问题 chip 直接发送后欢迎卡消失', async () => {
+    renderChatPage(true);
+    expect(screen.getByText('你好，我是校园 AI 助手')).toBeInTheDocument();
+    expect(screen.getByText('问我校园场所、食堂、办事等大小事')).toBeInTheDocument();
+
+    vi.mocked(chatStream).mockImplementationOnce(async (_params, handlers: StreamHandlers) => {
+      handlers.onDone?.('8');
+    });
+    await userEvent.click(screen.getByRole('button', { name: '今天食堂有什么推荐？' }));
+
+    expect(chatStream).toHaveBeenCalledWith(
+      { sessionId: undefined, message: '今天食堂有什么推荐？' },
+      expect.anything(),
+      expect.anything(),
+    );
+    expect(screen.queryByText('你好，我是校园 AI 助手')).not.toBeInTheDocument();
+  });
+
+  it('对话中快捷问题 chips 常驻，流式期间禁点', async () => {
+    renderChatPage(true);
+    vi.mocked(chatStream).mockImplementationOnce(async () => new Promise(() => {}));
+    await userEvent.click(screen.getByRole('button', { name: '图书馆几点关门？' }));
+    // 欢迎卡消失后 chips 移至输入区上方常驻，流式期间全部禁用
+    expect(await screen.findByRole('button', { name: '校园网怎么连接？' })).toBeDisabled();
+  });
+
+  it('游客发送先弹登录弹窗，就地登录成功后继续发送', async () => {
+    renderChatPage();
+    await typeAndSend('图书馆几点关门');
+    expect(chatStream).not.toHaveBeenCalled();
+    expect(await screen.findByText('登录后可发送消息')).toBeInTheDocument();
+
+    vi.mocked(loginApi).mockResolvedValueOnce({
+      accessToken: 'token-1',
+      tokenType: 'Bearer',
+      expiresIn: 3600,
+      user: mockUser,
+    });
+    vi.mocked(chatStream).mockImplementationOnce(async (_params, handlers: StreamHandlers) => {
+      handlers.onDone?.('8');
+    });
+    await userEvent.type(screen.getByPlaceholderText('请输入用户名'), 'tester');
+    await userEvent.type(screen.getByPlaceholderText('请输入密码'), 'test1234a');
+    await userEvent.click(screen.getByRole('button', { name: /登\s*录/ }));
+
+    expect(await screen.findByText('图书馆几点关门')).toBeInTheDocument();
+    expect(chatStream).toHaveBeenCalledWith(
+      { sessionId: undefined, message: '图书馆几点关门' },
+      expect.anything(),
+      expect.anything(),
+    );
+  });
+
+  it('登录用户发送：用户气泡立即上屏，delta 逐字拼接，done 后延续会话 ID', async () => {
+    renderChatPage(true);
+    vi.mocked(chatStream).mockImplementationOnce(async (_params, handlers: StreamHandlers) => {
+      handlers.onDelta('图书馆');
+      handlers.onDelta('22 点关门');
+      handlers.onDone?.('8');
+    });
+    await typeAndSend('图书馆几点关门');
+
+    expect(screen.getByText('图书馆几点关门')).toBeInTheDocument();
+    expect(await screen.findByText('图书馆22 点关门')).toBeInTheDocument();
+
+    // done 下发会话 ID 后，下一轮发送带上它延续上下文
+    vi.mocked(chatStream).mockImplementationOnce(async (_params, handlers: StreamHandlers) => {
+      handlers.onDone?.('8');
+    });
+    await typeAndSend('周末也开放吗');
+    expect(chatStream).toHaveBeenLastCalledWith(
+      { sessionId: '8', message: '周末也开放吗' },
+      expect.anything(),
+      expect.anything(),
+    );
+  });
+
+  it('流内 error：气泡提示暂不可用，点击重试原地重发且不新增用户消息', async () => {
+    renderChatPage(true);
+    vi.mocked(chatStream).mockImplementationOnce(async (_params, handlers: StreamHandlers) => {
+      handlers.onError?.(new ApiError(-1, '上游失败'));
+    });
+    await typeAndSend('图书馆几点关门');
+
+    expect(await screen.findByText('AI 助手暂时不可用，请稍后再试')).toBeInTheDocument();
+
+    vi.mocked(chatStream).mockImplementationOnce(async (_params, handlers: StreamHandlers) => {
+      handlers.onDelta('22 点');
+      handlers.onDone?.('8');
+    });
+    await userEvent.click(screen.getByRole('button', { name: '点击重试' }));
+
+    expect(await screen.findByText('22 点')).toBeInTheDocument();
+    expect(chatStream).toHaveBeenCalledTimes(2);
+    // 用户消息仍只有一条（原地重试）
+    expect(screen.getAllByText('图书馆几点关门')).toHaveLength(1);
+  });
+
+  it('流式中点击停止：保留半截内容并提示已停止生成', async () => {
+    renderChatPage(true);
+    vi.mocked(chatStream).mockImplementationOnce(
+      async (_params, handlers: StreamHandlers, signal) => {
+        handlers.onDelta('半截回答');
+        await new Promise((resolve, reject) => {
+          signal?.addEventListener('abort', () => reject(new DOMException(' aborted', 'AbortError')));
+        });
+      },
+    );
+    await typeAndSend('图书馆几点关门');
+    expect(await screen.findByText('半截回答')).toBeInTheDocument();
+
+    // antd 按钮两个汉字自动插空格，可访问名带空白
+    await userEvent.click(screen.getByRole('button', { name: /停\s*止/ }));
+    expect(await screen.findByText('已停止生成')).toBeInTheDocument();
+    expect(screen.getByText('半截回答')).toBeInTheDocument();
+  });
+
+  it('流结束但无 done：保留半截内容，提示回答中断可重新生成', async () => {
+    renderChatPage(true);
+    vi.mocked(chatStream).mockImplementationOnce(async (_params, handlers: StreamHandlers) => {
+      handlers.onDelta('半截回答');
+    });
+    await typeAndSend('图书馆几点关门');
+
+    expect(await screen.findByText('回答中断，内容可能不完整')).toBeInTheDocument();
+    expect(screen.getByText('半截回答')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '重新生成' })).toBeInTheDocument();
+  });
+
+  it('流颗粒无收地结束（无 delta 无 done）：按失败处理，提示暂不可用并可重试', async () => {
+    renderChatPage(true);
+    vi.mocked(chatStream).mockImplementationOnce(async () => {});
+    await typeAndSend('图书馆几点关门');
+
+    expect(await screen.findByText('AI 助手暂时不可用，请稍后再试')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '点击重试' })).toBeInTheDocument();
+  });
+
+  it('登录用户展示历史会话列表，点击加载完整历史消息', async () => {
+    vi.mocked(getSessions).mockResolvedValue([
+      {
+        id: '8',
+        title: '图书馆开放时间',
+        createdAt: '2026-12-01T10:00:00Z',
+        updatedAt: '2026-12-01T10:00:00Z',
+      },
+    ]);
+    renderChatPage(true);
+    expect(await screen.findByText('图书馆开放时间')).toBeInTheDocument();
+
+    vi.mocked(getMessages).mockResolvedValueOnce([
+      { id: '1', role: 'user', content: '图书馆几点关门？', createdAt: '2026-12-01T10:00:00Z' },
+      { id: '2', role: 'assistant', content: '22 点关门', createdAt: '2026-12-01T10:00:01Z' },
+    ]);
+    await userEvent.click(screen.getByText('图书馆开放时间'));
+
+    // 历史消息以 done 态上屏（用户提问文案与常驻 chip 重复，只断言助手回复）
+    expect(getMessages).toHaveBeenCalledWith('8');
+    expect(await screen.findByText('22 点关门')).toBeInTheDocument();
+
+    // 历史会话内继续提问，带上该会话 ID
+    vi.mocked(chatStream).mockImplementationOnce(async (_params, handlers: StreamHandlers) => {
+      handlers.onDone?.('8');
+    });
+    await typeAndSend('周末也开放吗');
+    expect(chatStream).toHaveBeenLastCalledWith(
+      { sessionId: '8', message: '周末也开放吗' },
+      expect.anything(),
+      expect.anything(),
+    );
+  });
+
+  it('点击新对话清空消息回到欢迎卡', async () => {
+    renderChatPage(true);
+    vi.mocked(chatStream).mockImplementationOnce(async (_params, handlers: StreamHandlers) => {
+      handlers.onDelta('22 点');
+      handlers.onDone?.('8');
+    });
+    await typeAndSend('图书馆几点关门');
+    expect(await screen.findByText('22 点')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: /新对话/ }));
+    expect(screen.getByText('你好，我是校园 AI 助手')).toBeInTheDocument();
+    expect(screen.queryByText('22 点')).not.toBeInTheDocument();
+
+    // 新对话首轮不带会话 ID
+    vi.mocked(chatStream).mockImplementationOnce(async (_params, handlers: StreamHandlers) => {
+      handlers.onDone?.('9');
+    });
+    await typeAndSend('校医院几点上班');
+    expect(chatStream).toHaveBeenLastCalledWith(
+      { sessionId: undefined, message: '校医院几点上班' },
+      expect.anything(),
+      expect.anything(),
+    );
+  });
+
+  it('发送后助手气泡先显示正在思考，收到首个 delta 后转为逐字渲染', async () => {
+    renderChatPage(true);
+    let handlersRef: StreamHandlers | null = null;
+    let resolveStream!: () => void;
+    vi.mocked(chatStream).mockImplementationOnce((_params, handlers: StreamHandlers) => {
+      handlersRef = handlers;
+      return new Promise<void>((resolve) => {
+        resolveStream = resolve;
+      });
+    });
+    await typeAndSend('图书馆几点关门');
+
+    expect(await screen.findByText(/正在思考/)).toBeInTheDocument();
+
+    await act(async () => {
+      handlersRef!.onDelta('22 点关门');
+    });
+    expect(screen.queryByText(/正在思考/)).not.toBeInTheDocument();
+    expect(screen.getByText('22 点关门')).toBeInTheDocument();
+
+    await act(async () => {
+      handlersRef!.onDone?.('8');
+      resolveStream();
+    });
+  });
+
+  it('Shift+Enter 插入换行不发送，Enter 发送完整多行内容', async () => {
+    renderChatPage(true);
+    const textarea = screen.getByPlaceholderText(/输入你的问题/);
+    await userEvent.type(textarea, '第一行{Shift>}{Enter}{/Shift}第二行');
+
+    expect(chatStream).not.toHaveBeenCalled();
+    expect(textarea).toHaveValue('第一行\n第二行');
+
+    vi.mocked(chatStream).mockImplementationOnce(async (_params, handlers: StreamHandlers) => {
+      handlers.onDone?.('8');
+    });
+    await userEvent.type(textarea, '{Enter}');
+    expect(chatStream).toHaveBeenCalledWith(
+      { sessionId: undefined, message: '第一行\n第二行' },
+      expect.anything(),
+      expect.anything(),
+    );
+  });
+
+  it('IME 组合期间 Enter 不发送，组合结束后 Enter 正常发送', async () => {
+    renderChatPage(true);
+    const textarea = screen.getByPlaceholderText(/输入你的问题/);
+    await userEvent.click(textarea);
+    await userEvent.keyboard('tushuguan');
+
+    fireEvent.compositionStart(textarea);
+    await userEvent.keyboard('{Enter}');
+    expect(chatStream).not.toHaveBeenCalled();
+
+    fireEvent.compositionEnd(textarea);
+    vi.mocked(chatStream).mockImplementationOnce(async (_params, handlers: StreamHandlers) => {
+      handlers.onDone?.('8');
+    });
+    await userEvent.keyboard('{Enter}');
+    expect(chatStream).toHaveBeenCalledWith(
+      { sessionId: undefined, message: 'tushuguan' },
+      expect.anything(),
+      expect.anything(),
+    );
+  });
+
+  it('游客不展示会话侧栏，也不拉取会话列表', () => {
+    renderChatPage();
+    expect(screen.queryByRole('button', { name: /新对话/ })).not.toBeInTheDocument();
+    expect(getSessions).not.toHaveBeenCalled();
+  });
+});
