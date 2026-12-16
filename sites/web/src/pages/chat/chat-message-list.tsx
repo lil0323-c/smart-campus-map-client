@@ -1,5 +1,5 @@
-// 消息流：用户消息右对齐轻气泡（纯文本），助手消息文档流排版（见 assistant-message.tsx）；
-// 新内容自动滚动到底部
+// 消息流：用户消息右对齐轻气泡（纯文本），助手消息文档流排版（见 assistant-message.tsx）。
+// 自动滚动「跟随但可打断」：默认滚底跟随输出；用户上翻暂停跟随，回到底部恢复；新消息到达重置为跟随
 import { useEffect, useRef } from 'react';
 import { AI_MESSAGE_ROLE } from '@/enums/ai';
 import { AssistantMessage } from './assistant-message';
@@ -14,16 +14,35 @@ interface ChatMessageListProps {
 
 export function ChatMessageList({ messages, onRetry }: ChatMessageListProps) {
   const listRef = useRef<HTMLDivElement>(null);
+  // 滚动跟随意图：只由用户滚动事件改写，内容增长本身不改变它
+  const followRef = useRef(true);
+  const prevCountRef = useRef(0);
 
   useEffect(() => {
     const el = listRef.current;
-    if (el) {
+    if (!el) {
+      return;
+    }
+    // 消息条数增长（发送新消息/载入历史会话）时重置为跟随
+    if (messages.length > prevCountRef.current) {
+      followRef.current = true;
+    }
+    prevCountRef.current = messages.length;
+    if (followRef.current) {
       el.scrollTop = el.scrollHeight;
     }
   }, [messages]);
 
+  /** 用户滚动时按是否贴底更新跟随意图（容差覆盖小数像素误差） */
+  const handleScroll = () => {
+    const el = listRef.current;
+    if (el) {
+      followRef.current = el.scrollHeight - el.scrollTop - el.clientHeight <= 2;
+    }
+  };
+
   return (
-    <div className={styles.messages} ref={listRef}>
+    <div className={styles.messages} ref={listRef} onScroll={handleScroll}>
       <div className={styles.messagesInner}>
         {messages.map((message) =>
           message.role === AI_MESSAGE_ROLE.USER ? (
