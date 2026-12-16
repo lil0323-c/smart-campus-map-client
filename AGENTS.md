@@ -52,13 +52,13 @@ pnpm build             # 生产构建（tokens → web → admin）
 - TypeScript strict 模式；代码风格遵循根 `.eslintrc.cjs`；
 - 代码注释、提交信息、PR 描述一律使用中文；
 - 样式值只用 design token（CSS 变量 `--campus-*` 或 TS 常量），禁止写死，禁令与豁免见「design 约束」；
-- sites 下前端另有目录组织、样式、图标、命名、导入路径、网络请求分工等项目特有约定，见 `sites/AGENTS.md`（就近优先）。
+- sites 下前端的项目特有约定见 `sites/AGENTS.md`（就近优先）。
 
 ## 测试说明
 
 - **新功能与缺陷修复必须随交付补行为测试**，与代码同 PR 入库；
 - `scripts/` 约束体系脚本的行为单测统一用 vitest，属约束体系自身；
-- sites/web 已建立业务测试基建（vitest + jsdom + Testing Library）；测试与源码同目录、断言面向行为等组织约定见 `sites/AGENTS.md`「测试」；
+- sites/web 已建立业务测试基建（vitest + jsdom + Testing Library）；测试与源码同目录、断言面向行为等组织约定见 `sites/AGENTS.md`；
 - 其他子站/包如需测试基础设施，按「依赖新增需先报告」确认后引入；
 - 跑测试的命令见「构建与测试命令」，此处不重复。
 
@@ -97,7 +97,7 @@ AI agent **禁止主动执行任何改写 git 状态或历史的命令**，包�
 - `master/main` 是唯一主干，永远处于可构建可运行状态，**受保护，禁止直接 push**；
 - 所有工作在短期分支进行，切分支前先同步最新 master/main，完成后通过 Pull Request 合回（PR 描述模板见根目录 `PULL_REQUEST_TEMPLATE.md`），合入后删除分支；
 - 一个分支只做一件事，保持 PR 粒度可评审、可回滚；合并方式 **squash merge**，保持 master/main 线性历史；
-- 规范/token 变更走 `docs/` 或 `chore/` 分支（产物同步要求见「design 约束」）。
+- 规范/token 变更走 `docs/` 或 `chore/` 分支（产物同步要求见 `packages/design/AGENTS.md` 的规范修改流程）。
 
 分支命名（全词前缀 + 短横线描述）：`feature/` 新功能、`bugfix/` 修复缺陷、`hotfix/` 线上紧急修复、`chore/` 工程依赖、`docs/` 纯文档、`refactor/` 重构，如 `feature/map-search`。机器校验：`scripts/husky/check-branch-name.mjs`（pre-commit / pre-push 钩子）。
 
@@ -118,7 +118,7 @@ AI agent **禁止主动执行任何改写 git 状态或历史的命令**，包�
 | 1 约定 | AGENTS.md（本文档，跨 agent 工具通用） | AI/人阅读时 | 软约束：规则、流程、被拦后的动作 |
 | 2 提效 | 钩子脚本 `scripts/agent/`（两层：`judges/` 纯判定 + `claude/` 协议适配；PreToolUse / PostToolUse / SessionStart / Stop / TaskCompleted 五处挂载，注册见「Agent 工具接入」，职责见 AGENT-HOOKS.md） | AI 写文件/执行命令/会话开始/回合结束/任务完成瞬间 | 文件修改默认放开；例外：弹确认（清单见「Agent 工具接入」）、硬拦（产物区禁写、钩子绕过与高危 rm -rf）、即时报告（只报告不自动修复）、回合门禁（检查项见 scripts/README.md）；TaskCompleted 仅做系统通知，不参与判定 |
 | 3 提交 | husky（`.husky/`） | commit / push 时 | 本地闸门，工具无关（检查链见 HUSKY-HOOKS.md） |
-| 4 合入 | GitHub 分支保护 + CI（main 均已启用：禁直推、须走 PR，CI 重跑六条检查） | PR 合入时 | 终极闸门：master/main 禁止直推、仅管理员可合并；CI（`.github/workflows/ci.yml`）重跑同一套检查，堵住 `--no-verify` 等本地绕过 |
+| 4 合入 | GitHub 分支保护 + CI（main 均已启用：禁直推、须走 PR，CI 重跑六条检查） | PR 合入时 | 终极闸门：master/main 禁止直推、仅管理员可合并；CI（`.github/workflows/ci.yml`）重跑六条检查，堵住 `--no-verify` 等本地绕过 |
 
 **被拦截时的标准动作：不要换路径重试或绕过（例如 Edit 被拦截后改用 Bash 写文件），应停止该操作，向开发者报告拦截原因并按指引改用正确方式。**
 
