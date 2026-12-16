@@ -1,5 +1,5 @@
 // 聊天输入区：Enter 发送 / Shift+Enter 换行 / IME 组合输入期间 Enter 不触发发送；
-// 流式期间发送按钮转圈禁用并出现「停止」（SPEC §8.2 发送态）
+// 流式期间发送按钮转圈禁用并出现「停止」
 import { useRef, useState } from 'react';
 import { Button, Input } from 'antd';
 import styles from './index.module.scss';

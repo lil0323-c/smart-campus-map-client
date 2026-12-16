@@ -1,5 +1,5 @@
 // AI 对话页样式：单栏布局，聊天内容限宽居中（SPEC 未定宽度，取 800px，长行易读）。
-// 快捷问题 chips 首进时在欢迎卡下方、对话中常驻输入区上方；气泡规格见 DESIGN-SPEC §9.14
+// 快捷问题 chips 首进时在欢迎卡下方、对话中常驻输入区上方
 
 .page {
   display: flex;
@@ -16,7 +16,7 @@
   flex: none;
   flex-direction: column;
   gap: var(--campus-spacing-md);
-  width: 260px; // 侧栏宽度（DESIGN-SPEC §6.2），无对应 token
+  width: 260px; // 侧栏宽度，无对应 token
   min-height: 0;
   padding: var(--campus-spacing-lg);
   background: var(--campus-color-bg-container);
@@ -150,7 +150,7 @@
 .messagesInner {
   display: flex;
   flex-direction: column;
-  gap: var(--campus-spacing-lg); // 相邻消息间距（§2.2）
+  gap: var(--campus-spacing-lg); // 相邻消息间距
   width: 100%;
   max-width: 800px; // 聊天内容限宽，SPEC 未定
   margin: 0 auto;
@@ -168,7 +168,7 @@
   justify-content: flex-start;
 }
 
-// AI 侧头像用 accent 小面积点缀（§9.14 助手人格化），尺寸取 avatar-md 档
+// AI 侧头像用 accent 小面积点缀（助手人格化），尺寸取 avatar-md 档
 .avatar {
   display: flex;
   flex: none;
@@ -196,7 +196,7 @@
 }
 
 .bubble {
-  padding: var(--campus-spacing-md); // 气泡内边距（§2.2）
+  padding: var(--campus-spacing-md); // 气泡内边距
   font-size: var(--campus-font-size-base);
   line-height: var(--campus-line-height-base);
   color: var(--campus-color-text-regular);
@@ -215,7 +215,7 @@
   color: var(--campus-color-text-secondary);
 }
 
-// 「正在思考…」三点跳动动画（§8.2 发送态）
+// 「正在思考…」三点跳动动画
 .dots {
   display: inline-flex;
 
@@ -403,7 +403,7 @@
   }
 }
 
-// ---- 首进欢迎卡（PRD §3.5：大头像 + 问候 + 快捷问题 chips） ----
+// ---- 首进欢迎卡（大头像 + 问候 + 快捷问题 chips） ----
 
 .welcome {
   display: flex;
