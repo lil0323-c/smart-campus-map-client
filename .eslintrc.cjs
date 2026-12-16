@@ -33,7 +33,7 @@ module.exports = {
         'no-restricted-imports': ['error', {
           paths: [{
             name: 'axios',
-            message: 'RPC 请求请使用 services/core/request.ts 导出的 get/post，不要直接依赖 axios'
+            message: 'RPC 请求请使用 services/core/request.ts 导出的 get/post/patch/del，不要直接依赖 axios'
           }, {
             name: '@ant-design/icons',
             message: '图标请使用 @smart-campus-map/web-icon 的 Icon 组件，不要直接依赖 ant-design 图标'
