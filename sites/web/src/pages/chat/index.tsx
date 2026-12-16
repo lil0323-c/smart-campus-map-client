@@ -24,6 +24,8 @@ export function ChatPage() {
   const [sessions, setSessions] = useState<AiSession[]>([]);
   const [streaming, setStreaming] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
+  // 历史会话加载 in-flight 守卫（openSession 竞态用）
+  const sessionLoadingRef = useRef(false);
 
   // 卸载时中止未完成的流
   useEffect(() => () => abortRef.current?.abort(), []);
@@ -133,6 +135,11 @@ export function ChatPage() {
     if (!question) {
       return;
     }
+    // 与 send 同口径的游客判定：登录态可能在流式途中失效，无 token 时就地登录后继续重试
+    if (!getToken()) {
+      openLoginModal({ message: '登录后可发送消息', onSuccess: () => retry(assistantId) });
+      return;
+    }
     setMessages((prev) =>
       prev.map((m) => (m.id === assistantId ? { ...m, content: '', status: 'pending' } : m)),
     );
@@ -143,9 +150,11 @@ export function ChatPage() {
 
   /** 加载历史会话：消息全部以 done 态上屏，后续提问在该会话内延续 */
   const openSession = async (session: AiSession) => {
-    if (abortRef.current || session.id === sessionId) {
+    // 加载期间的重复/连点直接忽略：两次加载竞态时后 resolve 者会覆盖先点击的会话
+    if (abortRef.current || sessionLoadingRef.current || session.id === sessionId) {
       return;
     }
+    sessionLoadingRef.current = true;
     try {
       const history = await getMessages(session.id);
       setSessionId(session.id);
@@ -159,6 +168,8 @@ export function ChatPage() {
       );
     } catch {
       // 加载失败提示由 request 层统一弹出，当前对话不受影响
+    } finally {
+      sessionLoadingRef.current = false;
     }
   };
 

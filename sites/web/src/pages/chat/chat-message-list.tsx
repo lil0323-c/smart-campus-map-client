@@ -17,17 +17,21 @@ export function ChatMessageList({ messages, onRetry }: ChatMessageListProps) {
   // 滚动跟随意图：只由用户滚动事件改写，内容增长本身不改变它
   const followRef = useRef(true);
   const prevCountRef = useRef(0);
+  const prevFirstIdRef = useRef<string | undefined>(undefined);
 
   useEffect(() => {
     const el = listRef.current;
     if (!el) {
       return;
     }
-    // 消息条数增长（发送新消息/载入历史会话）时重置为跟随
-    if (messages.length > prevCountRef.current) {
+    // 两类情况重置为跟随：条数增长（发送新消息）；首条消息 id 变化（载入历史会话整体替换，
+    // 条数可能持平甚至变少，且替换不触发 scroll 事件，跟随意图需在此恢复）
+    const firstId = messages[0]?.id;
+    if (messages.length > prevCountRef.current || (firstId && firstId !== prevFirstIdRef.current)) {
       followRef.current = true;
     }
     prevCountRef.current = messages.length;
+    prevFirstIdRef.current = firstId;
     if (followRef.current) {
       el.scrollTop = el.scrollHeight;
     }

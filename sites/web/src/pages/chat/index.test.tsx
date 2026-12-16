@@ -12,6 +12,7 @@ import { USER_ROLE } from '@/enums/auth';
 import { chatStream, deleteSession, getMessages, getSessions, renameSession } from '@/services/ai';
 import { login as loginApi } from '@/services/auth';
 import { ApiError } from '@/services/core/request';
+import type { AiMessage } from '@/types/ai';
 import type { AuthUser } from '@/types/auth';
 import { ChatPage } from './index';
 import styles from './index.module.scss';
@@ -827,5 +828,130 @@ describe('ChatPage', () => {
     vi.mocked(chatStream).mockImplementationOnce(async () => new Promise(() => {}));
     await typeAndSend('周末也开放吗');
     expect(list.scrollTop).toBe(1000);
+  });
+
+  it('上翻暂停跟随后切换到条数持平的历史会话，恢复跟随并滚到底部', async () => {
+    vi.mocked(getSessions).mockResolvedValue([
+      {
+        id: '9',
+        title: '图书馆开放时间',
+        createdAt: '2026-12-01T10:00:00Z',
+        updatedAt: '2026-12-01T10:00:00Z',
+      },
+    ]);
+    const { container } = renderChatPage(true);
+    expect(await screen.findByText('图书馆开放时间')).toBeInTheDocument();
+
+    let handlersRef: StreamHandlers | null = null;
+    let resolveStream!: () => void;
+    vi.mocked(chatStream).mockImplementationOnce((_params, handlers: StreamHandlers) => {
+      handlersRef = handlers;
+      return new Promise<void>((resolve) => {
+        resolveStream = resolve;
+      });
+    });
+    await typeAndSend('图书馆几点关门');
+    const list = getMessageList(container);
+    mockScrollMetrics(list, 1000, 400);
+    await act(async () => {
+      handlersRef!.onDelta('前半截');
+    });
+
+    // 用户上翻暂停跟随，随后本轮流式结束（2 条消息在屏）
+    list.scrollTop = 200;
+    fireEvent.scroll(list);
+    await act(async () => {
+      handlersRef!.onDone?.('8');
+      resolveStream();
+    });
+    mockScrollMetrics(list, 1600, 400);
+
+    // 切换到条数持平的历史会话：消息被整体替换但不触发 scroll 事件
+    vi.mocked(getMessages).mockResolvedValueOnce([
+      { id: '1', role: 'user', content: '操场怎么走？', createdAt: '2026-12-01T10:00:00Z' },
+      { id: '2', role: 'assistant', content: '从东门进', createdAt: '2026-12-01T10:00:01Z' },
+    ]);
+    await userEvent.click(screen.getByText('图书馆开放时间'));
+
+    expect(await screen.findByText('从东门进')).toBeInTheDocument();
+    expect(list.scrollTop).toBe(1600);
+  });
+
+  it('重试时登录态已失效：不直接重发，就地登录成功后继续重试', async () => {
+    renderChatPage(true);
+    vi.mocked(chatStream).mockImplementationOnce(async (_params, handlers: StreamHandlers) => {
+      handlers.onError?.(new ApiError(-1, '上游失败'));
+    });
+    await typeAndSend('图书馆几点关门');
+    expect(await screen.findByText('AI 助手暂时不可用，请稍后再试')).toBeInTheDocument();
+
+    // 流式途中登录态失效（token 已清除），点击重试不再绕过游客判定
+    localStorage.removeItem('campus:web:token');
+    await userEvent.click(screen.getByRole('button', { name: '点击重试' }));
+    expect(chatStream).toHaveBeenCalledTimes(1);
+    expect(await screen.findByText('登录后可发送消息')).toBeInTheDocument();
+
+    // 就地登录成功后自动继续重试，不新增用户消息
+    vi.mocked(loginApi).mockResolvedValueOnce({
+      accessToken: 'token-1',
+      tokenType: 'Bearer',
+      expiresIn: 3600,
+      user: mockUser,
+    });
+    vi.mocked(chatStream).mockImplementationOnce(async (_params, handlers: StreamHandlers) => {
+      handlers.onDelta('22 点');
+      handlers.onDone?.('8');
+    });
+    await userEvent.type(screen.getByPlaceholderText('请输入用户名'), 'tester');
+    await userEvent.type(screen.getByPlaceholderText('请输入密码'), 'test1234a');
+    await userEvent.click(screen.getByRole('button', { name: /登\s*录/ }));
+
+    expect(await screen.findByText('22 点')).toBeInTheDocument();
+    expect(chatStream).toHaveBeenCalledTimes(2);
+    expect(screen.getAllByText('图书馆几点关门')).toHaveLength(1);
+  });
+
+  it('历史会话加载未完成时再点其他会话被忽略，加载完成后恢复可点', async () => {
+    vi.mocked(getSessions).mockResolvedValue([
+      {
+        id: '8',
+        title: '会话甲',
+        createdAt: '2026-12-01T10:00:00Z',
+        updatedAt: '2026-12-01T10:00:00Z',
+      },
+      {
+        id: '9',
+        title: '会话乙',
+        createdAt: '2026-12-02T10:00:00Z',
+        updatedAt: '2026-12-02T10:00:00Z',
+      },
+    ]);
+    renderChatPage(true);
+    expect(await screen.findByText('会话甲')).toBeInTheDocument();
+
+    // 第一次加载挂起期间点击第二个会话：忽略新点击，防后 resolve 者覆盖先点击者
+    let resolveFirst!: (messages: AiMessage[]) => void;
+    vi.mocked(getMessages).mockImplementationOnce(
+      () =>
+        new Promise<AiMessage[]>((resolve) => {
+          resolveFirst = resolve;
+        }),
+    );
+    await userEvent.click(screen.getByText('会话甲'));
+    await userEvent.click(screen.getByText('会话乙'));
+    expect(getMessages).toHaveBeenCalledTimes(1);
+
+    resolveFirst([
+      { id: '1', role: 'assistant', content: '甲的回答', createdAt: '2026-12-01T10:00:01Z' },
+    ]);
+    expect(await screen.findByText('甲的回答')).toBeInTheDocument();
+
+    // 加载完成后守卫释放，可以正常切换
+    vi.mocked(getMessages).mockResolvedValueOnce([
+      { id: '2', role: 'assistant', content: '乙的回答', createdAt: '2026-12-02T10:00:01Z' },
+    ]);
+    await userEvent.click(screen.getByText('会话乙'));
+    expect(await screen.findByText('乙的回答')).toBeInTheDocument();
+    expect(getMessages).toHaveBeenCalledTimes(2);
   });
 });
