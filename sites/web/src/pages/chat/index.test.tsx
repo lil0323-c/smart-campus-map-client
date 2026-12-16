@@ -208,6 +208,76 @@ describe('ChatPage', () => {
     expect(screen.getByRole('button', { name: '点击重试' })).toBeInTheDocument();
   });
 
+  it('助手消息按 Markdown 白名单渲染：标题、加粗、斜体、列表、链接、代码块', async () => {
+    const { container } = renderChatPage(true);
+    vi.mocked(chatStream).mockImplementationOnce(async (_params, handlers: StreamHandlers) => {
+      handlers.onDelta(
+        '# 办证指南\n\n**注意**：*先预约*\n- 带学生证\n- 到教务处\n\n1. 线上申请\n2. 现场领取\n\n[办事大厅](https://hall.example.com)\n\n```\nGET /api\n```',
+      );
+      handlers.onDone?.('8');
+    });
+    await typeAndSend('怎么办借书证');
+
+    expect(await screen.findByText('办证指南', { selector: 'h1' })).toBeInTheDocument();
+    expect(screen.getByText('注意', { selector: 'strong' })).toBeInTheDocument();
+    expect(screen.getByText('先预约', { selector: 'em' })).toBeInTheDocument();
+    expect(screen.getByText('带学生证', { selector: 'ul li' })).toBeInTheDocument();
+    expect(screen.getByText('线上申请', { selector: 'ol li' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '办事大厅' })).toHaveAttribute(
+      'href',
+      'https://hall.example.com',
+    );
+    expect(container.querySelector('pre code')).toHaveTextContent('GET /api');
+  });
+
+  it('白名单外的 HTML 一律转义（XSS 防护），不产生真实元素', async () => {
+    const { container } = renderChatPage(true);
+    vi.mocked(chatStream).mockImplementationOnce(async (_params, handlers: StreamHandlers) => {
+      handlers.onDelta('<script>alert(1)</script><img src=x onerror=alert(1)>');
+      handlers.onDone?.('8');
+    });
+    await typeAndSend('试试注入');
+
+    expect(await screen.findByText(/<script>alert\(1\)<\/script>/)).toBeInTheDocument();
+    expect(container.querySelector('script')).toBeNull();
+    expect(container.querySelector('img')).toBeNull();
+  });
+
+  it('流式期间助手消息末尾显示打字光标，done 后消失', async () => {
+    renderChatPage(true);
+    let handlersRef: StreamHandlers | null = null;
+    let resolveStream!: () => void;
+    vi.mocked(chatStream).mockImplementationOnce((_params, handlers: StreamHandlers) => {
+      handlersRef = handlers;
+      return new Promise<void>((resolve) => {
+        resolveStream = resolve;
+      });
+    });
+    await typeAndSend('图书馆几点关门');
+
+    await act(async () => {
+      handlersRef!.onDelta('22 点');
+    });
+    expect(screen.getByTestId('typing-cursor')).toBeInTheDocument();
+
+    await act(async () => {
+      handlersRef!.onDone?.('8');
+      resolveStream();
+    });
+    expect(screen.queryByTestId('typing-cursor')).not.toBeInTheDocument();
+  });
+
+  it('用户消息保持纯文本，Markdown 语法原样显示', async () => {
+    const { container } = renderChatPage(true);
+    vi.mocked(chatStream).mockImplementationOnce(async (_params, handlers: StreamHandlers) => {
+      handlers.onDone?.('8');
+    });
+    await typeAndSend('**加粗** 不是加粗');
+
+    expect(screen.getByText('**加粗** 不是加粗')).toBeInTheDocument();
+    expect(container.querySelector('strong')).toBeNull();
+  });
+
   it('登录用户展示历史会话列表，点击加载完整历史消息', async () => {
     vi.mocked(getSessions).mockResolvedValue([
       {

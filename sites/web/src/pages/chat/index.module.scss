@@ -143,11 +143,16 @@
   border-radius: var(--campus-radius-round);
 }
 
-.bubbleWrap {
+// 助手文档流列：无气泡背景，靠头像与间距分区
+.assistantBody {
   display: flex;
   flex-direction: column;
   gap: var(--campus-spacing-xs);
-  max-width: 75%; // 气泡最大宽度（§9.14），长文不顶满
+  max-width: 75%; // 内容列最大宽度，长文不顶满
+  padding: var(--campus-spacing-xs) 0; // 与用户气泡的视觉高度对齐
+  font-size: var(--campus-font-size-base);
+  line-height: var(--campus-line-height-base);
+  color: var(--campus-color-text-regular);
 }
 
 .bubble {
@@ -165,8 +170,9 @@
   background: var(--campus-color-primary-bg);
 }
 
-.bubbleAssistant {
-  background: var(--campus-color-info-bg);
+// 「正在思考…」提示（pending 态，三点动画见 .dots）
+.thinking {
+  color: var(--campus-color-text-secondary);
 }
 
 // 「正在思考…」三点跳动动画（§8.2 发送态）
@@ -203,6 +209,97 @@
   .dots i {
     animation: none;
   }
+
+  .cursor {
+    animation: none;
+  }
+}
+
+// ---- 助手消息 Markdown 文档流排版 ----
+
+.docFlow {
+  word-break: break-word;
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    margin: var(--campus-spacing-md) 0 var(--campus-spacing-xs);
+    font-size: var(--campus-font-size-md);
+    font-weight: 600;
+    line-height: var(--campus-line-height-md);
+
+    &:first-child {
+      margin-top: 0;
+    }
+  }
+
+  p {
+    margin: 0 0 var(--campus-spacing-md);
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  ul,
+  ol {
+    margin: 0 0 var(--campus-spacing-md);
+    padding-left: var(--campus-spacing-lg);
+  }
+
+  a {
+    color: var(--campus-color-primary);
+  }
+
+  pre {
+    margin: 0 0 var(--campus-spacing-sm);
+    padding: var(--campus-spacing-md);
+    overflow-x: auto;
+    background: var(--campus-color-bg-layout);
+    border-radius: var(--campus-radius-md);
+  }
+
+  code {
+    font-family: monospace; // 代码用等宽泛族，无对应 token
+    font-size: var(--campus-font-size-sm);
+  }
+
+  // 行内代码（代码块内的 code 由 pre 承载底色，不重复加）
+  :not(pre) > code {
+    padding: 0 var(--campus-spacing-xs);
+    background: var(--campus-color-bg-layout);
+    border-radius: var(--campus-radius-sm);
+  }
+}
+
+// 打字光标：流式期间跟在回答末尾的呼吸竖条
+.cursor {
+  display: inline-block;
+  width: 2px; // 光标宽度，无对应 token
+  height: 1em;
+  margin-left: var(--campus-spacing-xs);
+  vertical-align: text-bottom;
+  background: var(--campus-color-primary);
+  animation: cursor-blink 1s infinite;
+}
+
+@keyframes cursor-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0;
+  }
+}
+
+// 卡片块挂载点容器：后续地点卡片插入位，无卡片时不占位
+.assistantCards:empty {
+  display: none;
 }
 
 .messageFoot {
