@@ -13,6 +13,7 @@ import { login as loginApi } from '@/services/auth';
 import { ApiError } from '@/services/core/request';
 import type { AuthUser } from '@/types/auth';
 import { ChatPage } from './index';
+import styles from './index.module.scss';
 
 vi.mock('@/services/ai', () => ({
   chatStream: vi.fn(),
@@ -60,6 +61,21 @@ function renderChatPage(loggedIn = false) {
 /** 输入框输入并回车发送 */
 async function typeAndSend(text: string) {
   await userEvent.type(screen.getByPlaceholderText(/输入你的问题/), `${text}{Enter}`);
+}
+
+/** 消息流滚动容器 */
+function getMessageList(container: HTMLElement) {
+  const el = container.querySelector<HTMLElement>(`.${styles.messages}`);
+  if (!el) {
+    throw new Error('消息流滚动容器未渲染');
+  }
+  return el;
+}
+
+/** 注入 jsdom 缺失的滚动几何（无布局引擎，scrollHeight/clientHeight 恒为 0） */
+function mockScrollMetrics(el: HTMLElement, scrollHeight: number, clientHeight: number) {
+  Object.defineProperty(el, 'scrollHeight', { configurable: true, value: scrollHeight });
+  Object.defineProperty(el, 'clientHeight', { configurable: true, value: clientHeight });
 }
 
 describe('ChatPage', () => {
@@ -481,5 +497,119 @@ describe('ChatPage', () => {
 
     await userEvent.click(screen.getByRole('button', { name: /新对话/ }));
     expect(item).not.toHaveAttribute('aria-current');
+  });
+
+  it('贴底时流式内容增长自动滚底跟随输出', async () => {
+    const { container } = renderChatPage(true);
+    let handlersRef: StreamHandlers | null = null;
+    vi.mocked(chatStream).mockImplementationOnce((_params, handlers: StreamHandlers) => {
+      handlersRef = handlers;
+      return new Promise(() => {});
+    });
+    await typeAndSend('图书馆几点关门');
+    const list = getMessageList(container);
+
+    mockScrollMetrics(list, 1000, 400);
+    await act(async () => {
+      handlersRef!.onDelta('前半截');
+    });
+    expect(list.scrollTop).toBe(1000);
+
+    // 内容继续增长，仍贴底跟随
+    mockScrollMetrics(list, 1600, 400);
+    await act(async () => {
+      handlersRef!.onDelta('后半截');
+    });
+    expect(list.scrollTop).toBe(1600);
+  });
+
+  it('用户上翻后暂停跟随，流式内容增长不再改变滚动位置', async () => {
+    const { container } = renderChatPage(true);
+    let handlersRef: StreamHandlers | null = null;
+    vi.mocked(chatStream).mockImplementationOnce((_params, handlers: StreamHandlers) => {
+      handlersRef = handlers;
+      return new Promise(() => {});
+    });
+    await typeAndSend('图书馆几点关门');
+    const list = getMessageList(container);
+    mockScrollMetrics(list, 1000, 400);
+    await act(async () => {
+      handlersRef!.onDelta('前半截');
+    });
+    expect(list.scrollTop).toBe(1000);
+
+    // 用户上翻查看历史（触发 scroll 事件）
+    list.scrollTop = 200;
+    fireEvent.scroll(list);
+
+    mockScrollMetrics(list, 1600, 400);
+    await act(async () => {
+      handlersRef!.onDelta('后半截');
+    });
+    expect(list.scrollTop).toBe(200);
+  });
+
+  it('上翻后回到底部，恢复自动跟随', async () => {
+    const { container } = renderChatPage(true);
+    let handlersRef: StreamHandlers | null = null;
+    vi.mocked(chatStream).mockImplementationOnce((_params, handlers: StreamHandlers) => {
+      handlersRef = handlers;
+      return new Promise(() => {});
+    });
+    await typeAndSend('图书馆几点关门');
+    const list = getMessageList(container);
+    mockScrollMetrics(list, 1000, 400);
+    await act(async () => {
+      handlersRef!.onDelta('前半截');
+    });
+
+    // 用户上翻，内容增长不再跟随
+    list.scrollTop = 200;
+    fireEvent.scroll(list);
+    mockScrollMetrics(list, 1600, 400);
+    await act(async () => {
+      handlersRef!.onDelta('后半截');
+    });
+    expect(list.scrollTop).toBe(200);
+
+    // 用户回到底部，恢复跟随
+    list.scrollTop = 1200;
+    fireEvent.scroll(list);
+    mockScrollMetrics(list, 2000, 400);
+    await act(async () => {
+      handlersRef!.onDelta('第三段');
+    });
+    expect(list.scrollTop).toBe(2000);
+  });
+
+  it('上翻暂停跟随后发送新消息，重置为跟随并滚到底部', async () => {
+    const { container } = renderChatPage(true);
+    let handlersRef: StreamHandlers | null = null;
+    let resolveStream!: () => void;
+    vi.mocked(chatStream).mockImplementationOnce((_params, handlers: StreamHandlers) => {
+      handlersRef = handlers;
+      return new Promise<void>((resolve) => {
+        resolveStream = resolve;
+      });
+    });
+    await typeAndSend('图书馆几点关门');
+    const list = getMessageList(container);
+    mockScrollMetrics(list, 1000, 400);
+    await act(async () => {
+      handlersRef!.onDelta('22 点关门');
+    });
+    expect(list.scrollTop).toBe(1000);
+
+    // 用户上翻后结束本轮流式
+    list.scrollTop = 200;
+    fireEvent.scroll(list);
+    await act(async () => {
+      handlersRef!.onDone?.('8');
+      resolveStream();
+    });
+
+    vi.mocked(chatStream).mockImplementationOnce(async () => new Promise(() => {}));
+    await typeAndSend('周末也开放吗');
+    expect(list.scrollTop).toBe(1000);
   });
 });
