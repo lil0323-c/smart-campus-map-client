@@ -34,22 +34,16 @@ pnpm dev:web                       # 前台 http://localhost:5173
 pnpm dev:admin                     # 后台 http://localhost:5174
 ```
 
-| 命令 | 说明 |
-| --- | --- |
-| `pnpm build:tokens` | 从 packages/design 重新生成 token 产物（web 出口 → web-shared/tokens/dist） |
-| `pnpm check:design` | design 约束校验（检查内容见 [scripts/README.md](scripts/README.md)） |
-| `pnpm check:structure` | 结构一致性检查（sites 登记 / 引用路径 / 集合一致性 / 文档↔现实） |
-| `pnpm check:confirm-set` | 确认集三处一致性（pre-tool-guard ↔ settings.ask ↔ AGENTS.md） |
-| `pnpm test:hooks` | 钩子与校验脚本的行为单测（vitest） |
-| `pnpm test:web` | sites/web 业务测试（vitest + jsdom + Testing Library） |
-| `pnpm test:watch` | 单测 watch 模式（改动自动重跑，开发调试用） |
-| `pnpm test:coverage` | 同上并输出覆盖率报告（V8 provider，HTML 报告在 `coverage/`）；husky 主流程走子进程验证，进程边界外不计入属正常 |
-| `pnpm lint` | eslint 全仓校验（规则见根 `.eslintrc.cjs`） |
-| `pnpm dev:web` / `pnpm dev:admin` | 启动前台 / 后台开发服务器 |
-| `pnpm typecheck` | 全部包类型检查 |
-| `pnpm build` | 生产构建（tokens → web → admin） |
-| `pnpm build:web` / `pnpm build:admin` | 单独构建前台 / 后台 |
-| `pnpm preview:web` / `pnpm preview:admin` | 本地预览前台 / 后台的生产构建产物 |
+提交前须通过的四条门禁：
+
+```bash
+pnpm check:design    # design 约束校验
+pnpm lint            # eslint 全仓校验
+pnpm typecheck       # 全部包类型检查
+pnpm build           # 生产构建（tokens → web → admin）
+```
+
+命令全量清单以根 `package.json` 的 scripts 为唯一权威（测试、结构校验、单包构建/预览等），本文不另维护。
 
 ## Git 钩子（husky）
 
