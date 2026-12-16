@@ -35,6 +35,7 @@ function renderNavBar(user?: AuthUser) {
             <Routes>
               <Route path="/" element={<div>首页内容</div>} />
               <Route path="/some" element={<NavBar />} />
+              <Route path="/chat" element={<div>对话页内容</div>} />
             </Routes>
           </LoginModalProvider>
         </AuthProvider>
@@ -92,6 +93,13 @@ describe('NavBar', () => {
     expect(logoutApi).toHaveBeenCalledTimes(1);
     expect(localStorage.getItem('campus:web:token')).toBeNull();
     expect(localStorage.getItem('campus:web:user')).toBeNull();
+  });
+
+  it('顶部导航「AI 助手」跳转对话页', async () => {
+    renderNavBar();
+
+    await userEvent.click(screen.getByRole('link', { name: 'AI 助手' }));
+    expect(await screen.findByText('对话页内容')).toBeInTheDocument();
   });
 
   it('取消确认不退出', async () => {
