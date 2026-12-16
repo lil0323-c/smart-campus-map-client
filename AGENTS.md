@@ -118,7 +118,7 @@ AI agent **禁止主动执行任何改写 git 状态或历史的命令**，包�
 | 1 约定 | AGENTS.md（本文档，跨 agent 工具通用） | AI/人阅读时 | 软约束：规则、流程、被拦后的动作 |
 | 2 提效 | 钩子脚本 `scripts/agent/`（两层：`judges/` 纯判定 + `claude/` 协议适配；PreToolUse / PostToolUse / SessionStart / Stop / TaskCompleted 五处挂载，注册见「Agent 工具接入」，职责见 AGENT-HOOKS.md） | AI 写文件/执行命令/会话开始/回合结束/任务完成瞬间 | 文件修改默认放开；例外：弹确认（清单见「Agent 工具接入」）、硬拦（产物区禁写、钩子绕过与高危 rm -rf）、即时报告（只报告不自动修复）、回合门禁（检查项见 scripts/README.md）；TaskCompleted 仅做系统通知，不参与判定 |
 | 3 提交 | husky（`.husky/`） | commit / push 时 | 本地闸门，工具无关（检查链见 HUSKY-HOOKS.md） |
-| 4 合入 | GitHub 分支保护（main 已启用：禁直推、须走 PR；CI 待启用） | PR 合入时 | 终极闸门：master/main 禁止直推、仅管理员可合并；CI 重跑同一套检查，堵住 `--no-verify` 等本地绕过 |
+| 4 合入 | GitHub 分支保护 + CI（main 均已启用：禁直推、须走 PR，CI 重跑六条检查） | PR 合入时 | 终极闸门：master/main 禁止直推、仅管理员可合并；CI（`.github/workflows/ci.yml`）重跑同一套检查，堵住 `--no-verify` 等本地绕过 |
 
 **被拦截时的标准动作：不要换路径重试或绕过（例如 Edit 被拦截后改用 Bash 写文件），应停止该操作，向开发者报告拦截原因并按指引改用正确方式。**
 
