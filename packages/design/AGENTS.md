@@ -4,7 +4,7 @@
 
 > **AI 协作机制**：本目录文件（含 tokens.json）AI 可直接修改、无需逐项确认；修改后的即时校验、报告纪律（只报告、不自动修复、等开发者确认）与漂移检测见根 AGENTS.md「design 约束」与「AI 行为指引」。
 
-## 项目定位
+## 项目概述
 
 `packages/design/` 是智慧校园地图项目的**设计规范与 design token 唯一源头**，为 Web 与 Flutter 两端产出：
 
@@ -13,20 +13,20 @@
 
 本目录位于 smart-campus-map-client monorepo 内，各端（sites / apps）同仓直接消费，不涉及跨仓分发。
 
-## 命令与验证
+## 构建与测试命令
 
 ```bash
 pnpm build:tokens    # 仓库根执行：由 tokens.json 重新生成全部产物
 pnpm check:design    # 校验产物与源同步、SPEC↔tokens 一致（pre-commit 钩子自动执行）
 ```
 
-## 约定
+## 代码风格
 
 ### token 工作流
 
 1. 修改 `tokens/tokens.json`（唯一源文件；规范数值变更须先走下方「规范修改流程」）
 2. 新增 token 维度时，同步更新 `tokens/build.mjs` 的生成逻辑（CSS 变量 / TS 导出 / Dart 三处映射）
-3. 重新生成产物并验证与源同步（命令见「命令与验证」）；
+3. 重新生成产物并验证与源同步（命令见「构建与测试命令」）；
 4. 本目录（源）与产物同一次提交
 
 ### 文档维护约定
@@ -34,7 +34,7 @@ pnpm check:design    # 校验产物与源同步、SPEC↔tokens 一致（pre-com
 - token 键的删改为破坏性变更，需在 README.md 变更记录中说明，并知会 Web / Flutter 两端。
 - 目录结构、生成器、工作流等任何使本文内容与现实不符的变更，本文件（AGENTS.md）必须随代码**同 PR 更新**，禁止留下过期描述。
 
-## 红线
+## 安全注意事项
 
 ### 边界规则（必须遵守）
 
