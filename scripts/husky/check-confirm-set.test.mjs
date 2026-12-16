@@ -37,5 +37,5 @@ test('diffAskRules：ask 缺兜底与多余条目双向检出', () => {
 test('missingDocForms：反引号形态才计数，缺失时报出', () => {
   const text = '需确认：`scripts/**/*.mjs`（不含 .test.mjs）、`.husky/`、AGENTS.md';
   expect(missingDocForms(['scripts/**/*.mjs', '.husky/'], text)).toEqual([]);
-  expect(missingDocForms(['scripts/**/*.mjs', '.claude/settings*.json'], text)).toEqual(['AGENTS.md「需确认的文件」清单未提及：.claude/settings*.json']);
+  expect(missingDocForms(['scripts/**/*.mjs', '.claude/settings*.json'], text)).toEqual(['AGENTS.md 闸门本体表述未提及：.claude/settings*.json']);
 });

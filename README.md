@@ -19,6 +19,17 @@
 | `packages/web-shared/tokens/` | `@smart-campus-map/web-tokens` | design token 封装包。dist 产物由 design 生成器产出，本包负责构建与分发 |
 | `scripts/` | （仓库脚本） | 校验与守卫脚本，被 husky 钩子与 AI 约束层调用，清单见 [scripts/README.md](scripts/README.md) |
 
+## 新增代码归属
+
+| 代码类型 | 去向 |
+| --- | --- |
+| 通用基础组件（无业务语义，有封装价值） | `packages/web-shared/ui/`（`@smart-campus-map/web-ui`） |
+| 图标（iconfont 源 + Icon 组件） | `packages/web-shared/icon/`（`@smart-campus-map/web-icon`） |
+| sites 下 web 和 admin 通用的业务组件 | `packages/web-shared/components/`（`@smart-campus-map/web-components`，首个业务组件出现时再建包） |
+| 只在单个应用使用的组件/逻辑 | 该应用的 `src/` 内 |
+| 设计值（颜色/间距等） | `packages/design/`（规范修改流程见其 AGENTS.md） |
+| 移动端代码 | `apps/`（Flutter/原生端），当前勿写入 |
+
 ## 技术栈
 
 - **sites/（web、admin）**：React 19 + TypeScript + antd v6（主题由 design token 驱动 `campusTheme`）+ Vite 5 + react-router-dom + sass；`/api` 请求由 Vite dev 代理转发直连后端；sites/web 业务测试用 vitest + jsdom + Testing Library（`pnpm test:web`）
@@ -34,20 +45,11 @@ pnpm dev:web                       # 前台 http://localhost:5173
 pnpm dev:admin                     # 后台 http://localhost:5174
 ```
 
-提交前须通过的四条门禁：
-
-```bash
-pnpm check:design    # design 约束校验
-pnpm lint            # eslint 全仓校验
-pnpm typecheck       # 全部包类型检查
-pnpm build           # 生产构建（tokens → web → admin）
-```
-
-命令全量清单以根 `package.json` 的 scripts 为唯一权威（测试、结构校验、单包构建/预览等），本文不另维护。
+提交前须通过的验证闸门见 [AGENTS.md](AGENTS.md)（pre-push 与 CI 会复跑）；命令全量清单以根 `package.json` 的 scripts 为唯一权威（测试、结构校验、单包构建/预览等），本文不另维护。
 
 ## Git 钩子（husky）
 
-本仓用 husky 管理 git 钩子（`.husky/` 随仓库分发，`pnpm install` 时自动生效），commit / push 前自动跑分支命名、design 校验、lint、typecheck、build、提交信息等闸门。各钩子执行的检查链见 [scripts/HUSKY-HOOKS.md](scripts/HUSKY-HOOKS.md)；分支命名与提交信息规范等规则详见 [AGENTS.md](AGENTS.md)。
+本仓用 husky 管理 git 钩子（`.husky/` 随仓库分发，`pnpm install` 时自动生效），commit / push 前自动执行质量闸门。各钩子与检查链见 [scripts/HUSKY-HOOKS.md](scripts/HUSKY-HOOKS.md)；分支命名与提交信息规范等规则详见 [AGENTS.md](AGENTS.md)。
 
 ## 设计理念
 

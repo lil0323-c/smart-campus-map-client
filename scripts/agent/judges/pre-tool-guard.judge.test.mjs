@@ -23,35 +23,34 @@ function assertActions(cases, action) {
   }
 }
 
-test('规则2：确认集文件 Edit/Write 通道弹确认', () => {
+test('规则2：确认集文件（闸门本体）Edit/Write 通道弹确认', () => {
   assertActions(
     [
-      ['scripts 根目录脚本（模式覆盖）', edit('scripts/x.mjs')],
-      ['scripts/agent 脚本', edit('scripts/agent/claude/pre-tool-guard.mjs')],
-      ['scripts/husky 脚本', edit('scripts/husky/check-design.mjs')],
-      ['深层嵌套脚本', edit('scripts/a/b/c.mjs')],
       ['husky 钩子', edit('.husky/pre-commit')],
-      ['根 AGENTS.md', edit('AGENTS.md')],
-      ['子目录 AGENTS.md', edit('packages/design/AGENTS.md')],
+      ['husky 深层文件', edit('.husky/_/husky.sh')],
       ['settings.json', edit('.claude/settings.json')],
       ['settings.local.json', edit('.claude/settings.local.json')],
-      ['绝对路径归一化（cwd 前缀剥离）', edit(`${CWD}/scripts/agent/judges/pre-tool-guard.judge.mjs`)],
+      ['绝对路径归一化（cwd 前缀剥离）', edit(`${CWD}/.claude/settings.json`)],
     ],
     'ask',
   );
 });
 
 test('规则2：MultiEdit 与 Edit 同口径', () => {
-  expect(evaluate({ tool: 'MultiEdit', input: { file_path: 'AGENTS.md' }, cwd: CWD }).action).toBe('ask');
+  expect(evaluate({ tool: 'MultiEdit', input: { file_path: '.husky/pre-commit' }, cwd: CWD }).action).toBe('ask');
 });
 
 test('cwd 带尾斜杠时归一化仍成立', () => {
-  expect(evaluate({ tool: 'Edit', input: { file_path: '/repo/scripts/x.mjs' }, cwd: '/repo/' }).action).toBe('ask');
+  expect(evaluate({ tool: 'Edit', input: { file_path: '/repo/.husky/pre-commit' }, cwd: '/repo/' }).action).toBe('ask');
 });
 
 test('规则1：其余文件默认放开', () => {
   assertActions(
     [
+      ['scripts 脚本（已放开，由 test:hooks + CI 兜底）', edit('scripts/husky/check-design.mjs')],
+      ['scripts 深层嵌套脚本', edit('scripts/a/b/c.mjs')],
+      ['根 AGENTS.md（已放开，纯文档由 PR review 兜底）', edit('AGENTS.md')],
+      ['子目录 AGENTS.md', edit('packages/design/AGENTS.md')],
       ['scripts 下的文档', edit('scripts/README.md')],
       ['scripts 下的机制文档', edit('scripts/AGENT-HOOKS.md')],
       ['scripts 下的非 mjs 脚本', edit('scripts/agent/deploy.sh')],
@@ -62,8 +61,7 @@ test('规则1：其余文件默认放开', () => {
       ['工具链配置', edit('tsconfig.json')],
       ['.gitignore', edit('.gitignore')],
       ['cwd 黏连前缀路径不误切（/reposcripts 不是 /repo 内）', edit('/reposcripts/x.mjs')],
-      ['测试文件 .test.mjs（验证产物，放开）', edit('scripts/agent/judges/pre-tool-guard.judge.test.mjs')],
-      ['深层测试文件', edit('scripts/husky/check-design.test.mjs')],
+      ['测试文件 .test.mjs', edit('scripts/agent/judges/pre-tool-guard.judge.test.mjs')],
     ],
     'allow',
   );
@@ -72,12 +70,10 @@ test('规则1：其余文件默认放开', () => {
 test('规则2：Bash 通道写确认集路径弹确认', () => {
   assertActions(
     [
-      ['重定向写 mjs', bash('echo x > scripts/agent/claude/pre-tool-guard.mjs')],
       ['sed -i 改 husky 钩子', bash("sed -i '' s/a/b/ .husky/pre-commit")],
       ['cp 覆盖 settings', bash('cp /tmp/x .claude/settings.json')],
-      ['追加重定向 AGENTS.md', bash('echo x >> AGENTS.md')],
-      ['tee 写 husky 脚本', bash('cat a | tee scripts/husky/x.mjs')],
-      ['mv 到确认路径', bash('mv /tmp/a scripts/x.mjs')],
+      ['tee 写 settings.local', bash('cat a | tee .claude/settings.local.json')],
+      ['mv 到 husky 目录', bash('mv /tmp/a .husky/pre-commit')],
     ],
     'ask',
   );
@@ -88,25 +84,33 @@ test('规则4：Bash 只读或写普通路径放行（含已知误报边界）',
     [
       ['只读 ls', bash('ls scripts/agent/')],
       ['只读 cat（无写操作符）', bash('cat scripts/agent/claude/pre-tool-guard.mjs')],
+      ['写 scripts 下的脚本（已放开）', bash('echo x > scripts/agent/claude/pre-tool-guard.mjs')],
       ['写 scripts 下的文档', bash('echo x > scripts/README.md')],
       ['写测试文件 .test.mjs', bash('echo x > scripts/agent/x.test.mjs')],
+      ['追加重定向 AGENTS.md（已放开）', bash('echo x >> AGENTS.md')],
       ['读产物区（无写操作符）', bash('grep color packages/web-shared/tokens/dist/index.css')],
     ],
     'allow',
   );
   // 已知误报：cp 从确认路径读出也会弹确认（judge 文件头注释规则4已声明，锁定该行为）
-  expect(evaluate(bash('cp scripts/a.mjs /tmp/')).action).toBe('ask');
+  expect(evaluate(bash('cp .husky/pre-commit /tmp/')).action).toBe('ask');
 });
 
 test('规则2 回归：Bash 通道 ./ 前缀目标正常命中', () => {
   assertActions(
     [
-      ['./ 前缀写 mjs', bash('echo x > ./scripts/agent/claude/pre-tool-guard.mjs')],
-      ['./ 前缀覆盖 AGENTS.md', bash('cp a ./AGENTS.md')],
       ['./ 前缀写 husky 钩子', bash('echo x > ./.husky/pre-commit')],
       ['./ 前缀写 settings', bash('echo x > ./.claude/settings.json')],
     ],
     'ask',
+  );
+  // ./ 前缀的放开路径不弹确认
+  assertActions(
+    [
+      ['./ 前缀写 mjs（已放开）', bash('echo x > ./scripts/agent/claude/pre-tool-guard.mjs')],
+      ['./ 前缀覆盖 AGENTS.md（已放开）', bash('cp a ./AGENTS.md')],
+    ],
+    'allow',
   );
   // ./ 前缀同样不能绕过产物区硬拦
   expect(evaluate(bash('echo x > ./packages/web-shared/tokens/dist/x.css')).action).toBe('deny');
@@ -115,11 +119,9 @@ test('规则2 回归：Bash 通道 ./ 前缀目标正常命中', () => {
 test('规则2 回归：Bash 通道边界——目标前必须是空白/引号/重定向等，词中命中不弹确认', () => {
   assertActions(
     [
-      ['词中 AGENTS.md', bash('echo x > /tmp/MYAGENTS.md')],
       ['词中 .husky 后缀', bash('echo x > /tmp/a.husky')],
       ['词中 .claude 前缀', bash('echo x > /tmp/foo.claude/settings.json')],
       ['settings 衍生文件（.bak 收尾不一致）', bash('echo x > .claude/settings.json.bak')],
-      ['AGENTS 衍生文件', bash('echo x > AGENTS.md.bak')],
     ],
     'allow',
   );
@@ -172,7 +174,7 @@ test('兜底：缺参/畸形输入走默认值，不误拦；file_path 缺省时
   expect(evaluate({ tool: 'Bash', input: {}, cwd: CWD }).action).toBe('allow'); // command ?? ''
   expect(evaluate({ tool: 'Edit', input: undefined, cwd: CWD }).action).toBe('allow'); // input ?? {}
   expect(evaluate({ tool: 'Edit', input: {}, cwd: CWD }).action).toBe('allow'); // file_path ?? path ?? ''
-  expect(evaluate({ tool: 'Edit', input: { path: 'AGENTS.md' }, cwd: CWD }).action).toBe('ask'); // 回退 input.path
+  expect(evaluate({ tool: 'Edit', input: { path: '.husky/pre-commit' }, cwd: CWD }).action).toBe('ask'); // 回退 input.path
 });
 
 // —— 协议层（子进程）：验证 claude adapter 的 stdin/exit/stdout 契约 ——
@@ -188,7 +190,7 @@ function runHook(payload) {
 const claudeEdit = (file_path) => ({ tool_name: 'Edit', tool_input: { file_path }, cwd: CWD });
 
 test('协议：ask 决定以 hookSpecificOutput JSON 输出且 exit 0', () => {
-  const r = runHook(claudeEdit('scripts/agent/claude/pre-tool-guard.mjs'));
+  const r = runHook(claudeEdit('.claude/settings.json'));
   expect(r.status).toBe(0);
   const out = JSON.parse(r.stdout);
   expect(out.hookSpecificOutput.hookEventName).toBe('PreToolUse');

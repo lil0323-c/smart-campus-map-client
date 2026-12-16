@@ -15,10 +15,10 @@
 //
 // 规则分工：
 //   1. 项目所有文件修改默认放开；
-//   2. 例外（ask）：scripts/**/*.mjs（不含 .test.mjs）、.husky/、AGENTS.md、
-//      .claude/settings*.json ——即「AI 自身的约束规则与执法层」；
+//   2. 例外（ask）：.claude/settings*.json、.husky/ ——即「闸门本体」
+//      （权限配置与提交闸门脚本，改动即改动护栏本身）；
 //   3. 产物区禁写（deny）：packages/web-shared/tokens/dist/** 只由 pnpm build:tokens 生成；
-//   4. Bash 通道的目标是正则猜的：可能误报（如 cp scripts/a /tmp/ 只是读出），
+//   4. Bash 通道的目标是正则猜的：可能误报（如 cp .husky/x /tmp/ 只是读出），
 //      也有漏报（node -e 写文件、git apply 等）——漏报由 AGENTS.md 软规则与 pre-commit 兜底；
 //   5. 安全兜底（deny）：R3 钩子绕过特征（--no-verify / core.hooksPath / 删改 .git/hooks /
 //      跳过开关）；R4 rm -rf 指向根目录、家目录、项目根等高危删除。
@@ -32,39 +32,25 @@ const DIST_MSG =
   '[guard] 拦截：packages/web-shared/tokens/dist/ 是构建产物区，禁止修改。\n' +
   '  请修改 packages/design/tokens/tokens.json 后运行 pnpm build:tokens 重新生成。';
 
-// 需开发者确认的路径集。四个字段各服务一处：
+// 需开发者确认的路径集（闸门本体）。四个字段各服务一处：
 //   glob    —— 对应 .claude/settings.json permissions.ask 的 Edit/Write(./<glob>) 兜底条目
-//   doc     —— AGENTS.md「需确认的文件」清单中的展示形式
+//   doc     —— 根 AGENTS.md 闸门本体表述中的展示形式
 //   fileRe  —— Edit/Write 通道的匹配（file_path 精确判定）
 //   bashRe  —— Bash 通道的匹配（命令文本猜目标）
 // 四处（含本文件）任何一处单独改动都会被 scripts/husky/check-confirm-set.mjs 拦下。
 const CONFIRM_PATHS = [
-  {
-    glob: 'scripts/**/*.mjs',
-    doc: 'scripts/**/*.mjs（不含 .test.mjs）',
-    // (?<!\.test)：.test.mjs 是验证产物而非执法逻辑，放开不弹确认
-    // （settings.json 的 ask 兜底因 glob 无法表达排除仍覆盖它，属可接受的从严）
-    fileRe: /^scripts\/.+(?<!\.test)\.mjs$/,
-    bashRe: /scripts\/[^\s"']*(?<!\.test)\.mjs/,
-  },
-  {
-    glob: '.husky/**',
-    doc: '.husky/',
-    fileRe: /^\.husky\//,
-    bashRe: /\.husky(\/|$)/,
-  },
-  {
-    glob: '**/AGENTS.md',
-    doc: 'AGENTS.md',
-    fileRe: /(^|\/)AGENTS\.md$/,
-    bashRe: /AGENTS\.md\b(?![.\w])/,
-  },
   {
     glob: '.claude/settings*.json',
     doc: '.claude/settings*.json',
     fileRe: /^\.claude\/settings[^/]*\.json$/,
     // (?![.\w]) 收尾：避免命中 settings.json.bak 等衍生文件（与 fileRe 的 $ 锚定同口径）
     bashRe: /\.claude\/settings[^\s/]*\.json(?![.\w])/,
+  },
+  {
+    glob: '.husky/**',
+    doc: '.husky/**',
+    fileRe: /^\.husky\//,
+    bashRe: /\.husky(\/|$)/,
   },
 ];
 const CONFIRM_FILE_RE = new RegExp(CONFIRM_PATHS.map((p) => `(?:${p.fileRe.source})`).join('|'));
@@ -75,9 +61,9 @@ const CONFIRM_BASH_RE = new RegExp(
   `${/(^|[\s"'`(>])/.source}(?:\\./)?(?:${CONFIRM_PATHS.map((p) => p.bashRe.source).join('|')})`,
 );
 const CONFIRM_FILE_REASON =
-  '修改 scripts/ 下的 .mjs 脚本（不含 .test.mjs）、.husky/、AGENTS.md 或 .claude/settings 配置（AI 自身规则与执法层），需开发者确认';
+  '修改 .claude/settings 配置或 .husky/ 钩子（闸门本体），需开发者确认';
 const CONFIRM_BASH_REASON =
-  '命令行写入 scripts/ 下的 .mjs 脚本（不含 .test.mjs）、.husky/、AGENTS.md 或 .claude/settings 配置（AI 自身规则与执法层），需开发者确认';
+  '命令行写入 .claude/settings 配置或 .husky/ 钩子（闸门本体），需开发者确认';
 // 已知边界：2>/dev/null 等无害重定向也会命中，属规则4已声明的误报容忍范围
 const WRITE_OP_RE = />(?!&)|\btee\b|\bsed\s+-i|\bcp\b|\bmv\b|\brm\b|\btruncate\b/;
 
