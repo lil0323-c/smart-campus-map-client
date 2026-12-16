@@ -4,9 +4,10 @@ import { Button } from 'antd';
 import type { AiSession } from '@/types/ai';
 import styles from './index.module.scss';
 
-/** 相对时间：1 分钟内「刚刚」，其后分钟/小时/天 */
+/** 相对时间：1 分钟内「刚刚」，其后分钟/小时/天，满 7 天显示 YYYY-MM-DD */
 function relativeTime(iso: string): string {
-  const diffMinutes = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
+  const date = new Date(iso);
+  const diffMinutes = Math.floor((Date.now() - date.getTime()) / 60000);
   if (diffMinutes < 1) {
     return '刚刚';
   }
@@ -17,7 +18,12 @@ function relativeTime(iso: string): string {
   if (diffHours < 24) {
     return `${diffHours} 小时前`;
   }
-  return `${Math.floor(diffHours / 24)} 天前`;
+  const diffDays = Math.floor(diffHours / 24);
+  if (diffDays < 7) {
+    return `${diffDays} 天前`;
+  }
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
 interface SessionSidebarProps {
@@ -45,6 +51,7 @@ export function SessionSidebar({ sessions, activeId, disabled, onSelect, onCreat
               <button
                 type="button"
                 className={`${styles.sessionItem} ${session.id === activeId ? styles.sessionItemActive : ''}`}
+                aria-current={session.id === activeId || undefined}
                 disabled={disabled}
                 onClick={() => onSelect(session)}
               >

@@ -3,7 +3,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CampusProvider } from '@smart-campus-map/web-ui';
 import { AuthProvider } from '@/contexts/auth-context';
 import { LoginModalProvider } from '@/contexts/login-modal-context';
@@ -68,6 +68,11 @@ describe('ChatPage', () => {
     vi.mocked(loginApi).mockReset();
     vi.mocked(getSessions).mockReset().mockResolvedValue([]);
     vi.mocked(getMessages).mockReset();
+  });
+
+  afterEach(() => {
+    // 恢复 Date.now 等 spy，避免断言中途失败时泄漏到后续用例
+    vi.restoreAllMocks();
   });
 
   it('首进展示欢迎卡，点击快捷问题 chip 直接发送后欢迎卡消失', async () => {
@@ -408,5 +413,73 @@ describe('ChatPage', () => {
     renderChatPage();
     expect(screen.queryByRole('button', { name: /新对话/ })).not.toBeInTheDocument();
     expect(getSessions).not.toHaveBeenCalled();
+  });
+
+  it('相对时间：7 天内显示「N 天前」，满 7 天起显示 YYYY-MM-DD', async () => {
+    // 用本地时区构造时间，避免断言依赖测试环境时区（spy 由 afterEach 统一恢复）
+    vi.spyOn(Date, 'now').mockReturnValue(new Date(2026, 11, 15, 12).getTime());
+    vi.mocked(getSessions).mockResolvedValue([
+      {
+        id: '1',
+        title: '三天前的会话',
+        createdAt: '2026-12-12T12:00:00Z',
+        updatedAt: new Date(2026, 11, 12, 12).toISOString(),
+      },
+      {
+        id: '2',
+        title: '整七天前的会话',
+        createdAt: '2026-12-08T12:00:00Z',
+        updatedAt: new Date(2026, 11, 8, 12).toISOString(),
+      },
+      {
+        id: '3',
+        title: '半月前的会话',
+        createdAt: '2026-12-01T12:00:00Z',
+        updatedAt: new Date(2026, 11, 1, 12).toISOString(),
+      },
+    ]);
+    renderChatPage(true);
+
+    expect(await screen.findByText('3 天前')).toBeInTheDocument();
+    expect(screen.getByText('2026-12-08')).toBeInTheDocument();
+    expect(screen.getByText('2026-12-01')).toBeInTheDocument();
+  });
+
+  it('流式期间禁止切换会话与新建对话', async () => {
+    vi.mocked(getSessions).mockResolvedValue([
+      {
+        id: '8',
+        title: '图书馆开放时间',
+        createdAt: '2026-12-01T10:00:00Z',
+        updatedAt: '2026-12-01T10:00:00Z',
+      },
+    ]);
+    renderChatPage(true);
+    vi.mocked(chatStream).mockImplementationOnce(async () => new Promise(() => {}));
+    await typeAndSend('图书馆几点关门');
+
+    expect(screen.getByRole('button', { name: /新对话/ })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /图书馆开放时间/ })).toBeDisabled();
+  });
+
+  it('当前会话高亮（aria-current），新对话后取消高亮', async () => {
+    vi.mocked(getSessions).mockResolvedValue([
+      {
+        id: '8',
+        title: '图书馆开放时间',
+        createdAt: '2026-12-01T10:00:00Z',
+        updatedAt: '2026-12-01T10:00:00Z',
+      },
+    ]);
+    renderChatPage(true);
+    const item = await screen.findByRole('button', { name: /图书馆开放时间/ });
+    expect(item).not.toHaveAttribute('aria-current');
+
+    vi.mocked(getMessages).mockResolvedValueOnce([]);
+    await userEvent.click(item);
+    expect(item).toHaveAttribute('aria-current', 'true');
+
+    await userEvent.click(screen.getByRole('button', { name: /新对话/ }));
+    expect(item).not.toHaveAttribute('aria-current');
   });
 });
