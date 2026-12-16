@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AI_MESSAGE_ROLE } from '@/enums/ai';
 import { useAuth } from '@/hooks/use-auth';
 import { useLoginModal } from '@/hooks/use-login-modal';
-import { chatStream, getMessages, getSessions } from '@/services/ai';
+import { chatStream, deleteSession, getMessages, getSessions, renameSession } from '@/services/ai';
 import { getToken } from '@/services/core/request';
 import type { AiSession } from '@/types/ai';
 import { ChatInput } from './chat-input';
@@ -171,6 +171,32 @@ export function ChatPage() {
     setSessionId(undefined);
   };
 
+  /** 重命名会话：成功后更新列表标题；失败提示由 request 层统一弹出，列表保持旧值 */
+  const rename = async (session: AiSession, title: string): Promise<boolean> => {
+    try {
+      await renameSession(session.id, title);
+    } catch {
+      return false;
+    }
+    setSessions((prev) => prev.map((s) => (s.id === session.id ? { ...s, title } : s)));
+    return true;
+  };
+
+  /** 删除会话：成功后从列表移除；删除的是当前会话时对话区回到初始状态 */
+  const removeSession = async (session: AiSession) => {
+    try {
+      await deleteSession(session.id);
+    } catch {
+      // 失败提示由 request 层统一弹出，列表与对话区保持原样
+      return;
+    }
+    setSessions((prev) => prev.filter((s) => s.id !== session.id));
+    if (session.id === sessionId) {
+      setMessages([]);
+      setSessionId(undefined);
+    }
+  };
+
   return (
     <div className={styles.page}>
       {user && (
@@ -180,6 +206,8 @@ export function ChatPage() {
           disabled={streaming}
           onSelect={openSession}
           onCreate={newChat}
+          onRename={rename}
+          onDelete={removeSession}
         />
       )}
       <section className={styles.chat}>

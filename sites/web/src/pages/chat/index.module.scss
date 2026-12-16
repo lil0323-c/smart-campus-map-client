@@ -43,11 +43,19 @@
   list-style: none;
 }
 
+// 会话项整行：主按钮占满剩余宽度，「···」菜单按钮 hover/聚焦/菜单展开时显现
+.sessionRow {
+  display: flex;
+  gap: var(--campus-spacing-xs);
+  align-items: center;
+}
+
 .sessionItem {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: var(--campus-spacing-xs);
-  width: 100%;
+  min-width: 0;
   padding: var(--campus-spacing-sm) var(--campus-spacing-md);
   text-align: left;
   cursor: pointer;
@@ -64,6 +72,37 @@
     cursor: not-allowed;
     opacity: 0.5;
   }
+}
+
+// 「···」菜单触发钮：平时隐藏，行 hover/行内聚焦/菜单展开时显现（键盘与触屏用户可达）
+.sessionMore {
+  flex: none;
+  padding: var(--campus-spacing-xs);
+  font-size: var(--campus-font-size-sm);
+  line-height: var(--campus-line-height-sm);
+  color: var(--campus-color-text-placeholder);
+  cursor: pointer;
+  background: none;
+  border: none;
+  border-radius: var(--campus-radius-sm);
+  opacity: 0;
+  transition:
+    opacity var(--campus-motion-duration-base) var(--campus-motion-ease),
+    color var(--campus-motion-duration-base) var(--campus-motion-ease);
+
+  &:hover:not(:disabled) {
+    color: var(--campus-color-text-regular);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+.sessionRow:hover .sessionMore,
+.sessionRow:focus-within .sessionMore,
+.sessionMore[aria-expanded='true'] {
+  opacity: 1;
 }
 
 .sessionItemActive,

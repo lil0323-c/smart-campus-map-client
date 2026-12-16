@@ -1,5 +1,6 @@
 // AI 对话页测试：游客发送走就地登录后继续、流式上屏与 done、协议层 error 原地重试、
-// 主动停止、断线半截重生成、会话 ID 延续、pending 思考态、Enter/Shift+Enter/IME 发送规则
+// 主动停止、断线半截重生成、会话 ID 延续、pending 思考态、Enter/Shift+Enter/IME 发送规则、
+// 会话重命名（内联编辑）与删除（二次确认、删除当前会话回初始态、失败路径）
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
@@ -8,7 +9,7 @@ import { CampusProvider } from '@smart-campus-map/web-ui';
 import { AuthProvider } from '@/contexts/auth-context';
 import { LoginModalProvider } from '@/contexts/login-modal-context';
 import { USER_ROLE } from '@/enums/auth';
-import { chatStream, getMessages, getSessions } from '@/services/ai';
+import { chatStream, deleteSession, getMessages, getSessions, renameSession } from '@/services/ai';
 import { login as loginApi } from '@/services/auth';
 import { ApiError } from '@/services/core/request';
 import type { AuthUser } from '@/types/auth';
@@ -18,6 +19,8 @@ vi.mock('@/services/ai', () => ({
   chatStream: vi.fn(),
   getSessions: vi.fn(),
   getMessages: vi.fn(),
+  renameSession: vi.fn(),
+  deleteSession: vi.fn(),
 }));
 
 vi.mock('@/services/auth', () => ({
@@ -68,6 +71,8 @@ describe('ChatPage', () => {
     vi.mocked(loginApi).mockReset();
     vi.mocked(getSessions).mockReset().mockResolvedValue([]);
     vi.mocked(getMessages).mockReset();
+    vi.mocked(renameSession).mockReset();
+    vi.mocked(deleteSession).mockReset();
   });
 
   afterEach(() => {
@@ -481,5 +486,185 @@ describe('ChatPage', () => {
 
     await userEvent.click(screen.getByRole('button', { name: /新对话/ }));
     expect(item).not.toHaveAttribute('aria-current');
+  });
+
+  it('会话「···」菜单重命名：标题转内联编辑，回车确认后调接口并更新列表标题', async () => {
+    vi.mocked(getSessions).mockResolvedValue([
+      {
+        id: '8',
+        title: '图书馆开放时间',
+        createdAt: '2026-12-01T10:00:00Z',
+        updatedAt: '2026-12-01T10:00:00Z',
+      },
+    ]);
+    renderChatPage(true);
+    expect(await screen.findByText('图书馆开放时间')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: '会话操作' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: '重命名' }));
+
+    // 标题转为内联编辑输入框，预填原标题
+    const input = await screen.findByDisplayValue('图书馆开放时间');
+    vi.mocked(renameSession).mockResolvedValue(undefined);
+    await userEvent.clear(input);
+    await userEvent.type(input, '图书馆咨询{Enter}');
+
+    expect(renameSession).toHaveBeenCalledWith('8', '图书馆咨询');
+    expect(await screen.findByText('图书馆咨询')).toBeInTheDocument();
+    expect(screen.queryByDisplayValue('图书馆咨询')).not.toBeInTheDocument();
+  });
+
+  it('删除会话需二次确认，确认后调接口并从列表移除', async () => {
+    vi.mocked(getSessions).mockResolvedValue([
+      {
+        id: '8',
+        title: '图书馆开放时间',
+        createdAt: '2026-12-01T10:00:00Z',
+        updatedAt: '2026-12-01T10:00:00Z',
+      },
+    ]);
+    renderChatPage(true);
+    expect(await screen.findByText('图书馆开放时间')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: '会话操作' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: '删除' }));
+    expect(await screen.findByText('确定删除「图书馆开放时间」吗？删除后不可恢复。')).toBeInTheDocument();
+
+    vi.mocked(deleteSession).mockResolvedValue(undefined);
+    await userEvent.click(screen.getByRole('button', { name: /删\s*除/ }));
+
+    expect(deleteSession).toHaveBeenCalledWith('8');
+    expect(await screen.findByText('暂无历史对话')).toBeInTheDocument();
+    expect(screen.queryByText('图书馆开放时间')).not.toBeInTheDocument();
+  });
+
+  it('删除二次确认中取消：不调接口，列表保持原样', async () => {
+    vi.mocked(getSessions).mockResolvedValue([
+      {
+        id: '8',
+        title: '图书馆开放时间',
+        createdAt: '2026-12-01T10:00:00Z',
+        updatedAt: '2026-12-01T10:00:00Z',
+      },
+    ]);
+    renderChatPage(true);
+    expect(await screen.findByText('图书馆开放时间')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: '会话操作' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: '删除' }));
+    expect(await screen.findByText('确定删除「图书馆开放时间」吗？删除后不可恢复。')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: /取\s*消/ }));
+
+    expect(deleteSession).not.toHaveBeenCalled();
+    expect(screen.getByText('图书馆开放时间')).toBeInTheDocument();
+  });
+
+  it('删除当前会话：对话区清空回到欢迎卡，后续发送不携带旧会话 ID', async () => {
+    vi.mocked(getSessions).mockResolvedValue([
+      {
+        id: '8',
+        title: '图书馆开放时间',
+        createdAt: '2026-12-01T10:00:00Z',
+        updatedAt: '2026-12-01T10:00:00Z',
+      },
+    ]);
+    renderChatPage(true);
+    expect(await screen.findByText('图书馆开放时间')).toBeInTheDocument();
+
+    // 打开历史会话，使其成为当前会话
+    vi.mocked(getMessages).mockResolvedValueOnce([
+      { id: '1', role: 'user', content: '图书馆几点关门？', createdAt: '2026-12-01T10:00:00Z' },
+      { id: '2', role: 'assistant', content: '22 点关门', createdAt: '2026-12-01T10:00:01Z' },
+    ]);
+    await userEvent.click(screen.getByText('图书馆开放时间'));
+    expect(await screen.findByText('22 点关门')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: '会话操作' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: '删除' }));
+    vi.mocked(deleteSession).mockResolvedValue(undefined);
+    await userEvent.click(await screen.findByRole('button', { name: /删\s*除/ }));
+
+    // 对话区回到初始状态
+    expect(await screen.findByText('你好，我是校园 AI 助手')).toBeInTheDocument();
+    expect(screen.queryByText('22 点关门')).not.toBeInTheDocument();
+
+    // 后续发送按新对话处理，不携带已删除的会话 ID
+    vi.mocked(chatStream).mockImplementationOnce(async (_params, handlers: StreamHandlers) => {
+      handlers.onDone?.('9');
+    });
+    await typeAndSend('校医院几点上班');
+    expect(chatStream).toHaveBeenLastCalledWith(
+      { sessionId: undefined, message: '校医院几点上班' },
+      expect.anything(),
+      expect.anything(),
+    );
+  });
+
+  it('重命名编辑中 Esc 取消：不调接口，标题保持原样', async () => {
+    vi.mocked(getSessions).mockResolvedValue([
+      {
+        id: '8',
+        title: '图书馆开放时间',
+        createdAt: '2026-12-01T10:00:00Z',
+        updatedAt: '2026-12-01T10:00:00Z',
+      },
+    ]);
+    renderChatPage(true);
+    expect(await screen.findByText('图书馆开放时间')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: '会话操作' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: '重命名' }));
+    const input = await screen.findByDisplayValue('图书馆开放时间');
+    await userEvent.type(input, '任意修改{Escape}');
+
+    expect(renameSession).not.toHaveBeenCalled();
+    expect(screen.getByText('图书馆开放时间')).toBeInTheDocument();
+  });
+
+  it('重命名接口失败：列表标题保持原样，编辑态保留可重试', async () => {
+    vi.mocked(getSessions).mockResolvedValue([
+      {
+        id: '8',
+        title: '图书馆开放时间',
+        createdAt: '2026-12-01T10:00:00Z',
+        updatedAt: '2026-12-01T10:00:00Z',
+      },
+    ]);
+    renderChatPage(true);
+    expect(await screen.findByText('图书馆开放时间')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: '会话操作' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: '重命名' }));
+    const input = await screen.findByDisplayValue('图书馆开放时间');
+    vi.mocked(renameSession).mockRejectedValue(new ApiError(-1, '网络异常，请检查网络后重试'));
+    await userEvent.clear(input);
+    await userEvent.type(input, '图书馆咨询{Enter}');
+
+    expect(renameSession).toHaveBeenCalledWith('8', '图书馆咨询');
+    // 标题未被修改，且仍停留在编辑态（输入框保留用户输入）
+    expect(screen.queryByText('图书馆咨询')).not.toBeInTheDocument();
+    expect(await screen.findByDisplayValue('图书馆咨询')).toBeInTheDocument();
+  });
+
+  it('删除接口失败：列表项保留，对话区不受影响', async () => {
+    vi.mocked(getSessions).mockResolvedValue([
+      {
+        id: '8',
+        title: '图书馆开放时间',
+        createdAt: '2026-12-01T10:00:00Z',
+        updatedAt: '2026-12-01T10:00:00Z',
+      },
+    ]);
+    renderChatPage(true);
+    expect(await screen.findByText('图书馆开放时间')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: '会话操作' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: '删除' }));
+    vi.mocked(deleteSession).mockRejectedValue(new ApiError(-1, '网络异常，请检查网络后重试'));
+    await userEvent.click(await screen.findByRole('button', { name: /删\s*除/ }));
+
+    expect(deleteSession).toHaveBeenCalledWith('8');
+    expect(screen.getByText('图书馆开放时间')).toBeInTheDocument();
   });
 });
